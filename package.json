@@ -1,0 +1,71 @@
+{
+  "name": "@mcptoolshop/colab-compute",
+  "version": "0.1.0",
+  "description": "Zero-dependency Node.js/TypeScript engine and CLI for spending Google Colab Compute Units safely — T4-first capacity fallback, ToS-compliant Ollama-over-Colab, 2x T4 horizontal task sharding, CU budget caps, and orphan-VM cleanup.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "bin": {
+    "colab-compute": "dist/cli.js"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings 0 src tests",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:fuzz": "vitest run tests/fuzz.test.ts",
+    "verify": "npm run typecheck && npm run lint && npm run test:coverage && npm run build",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "google-colab",
+    "colab",
+    "compute-units",
+    "t4",
+    "gpu",
+    "ollama",
+    "sharding",
+    "mcp",
+    "llm",
+    "typescript"
+  ],
+  "author": "mcp-tool-shop",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcp-tool-shop-org/colab-compute.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mcp-tool-shop-org/colab-compute/issues"
+  },
+  "homepage": "https://github.com/mcp-tool-shop-org/colab-compute#readme",
+  "dependencies": {},
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.15.0",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.40.0",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

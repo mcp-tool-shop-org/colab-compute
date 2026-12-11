@@ -1,0 +1,432 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+
+/**
+ * Shipped `colab-compute` CLI binary — doctor, usage, cards, probe, chat, generate, embed, shard, stop.
+ */
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { COLAB_CARDS, parseCardChain } from './cards.js';
+import { ColabOllamaClient, DEFAULT_COLAB_OLLAMA_MODEL } from './ollama.js';
+import { ColabComputeError, scrubColabSecrets } from './secrets.js';
+import { ColabSessionManager } from './session-manager.js';
+import { runShardedOllamaBatch, runShardedPythonBatch, type ShardedOllamaTask } from './shard-pool.js';
+import type { CardShape, ColabExecutor, ShardItem } from './types.js';
+
+function readPackageVersion(): string {
+  try {
+    const pkgPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json');
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version?: string };
+    return pkg.version ?? '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
+export interface CliIo {
+  stdout: (text: string) => void;
+  stderr: (text: string) => void;
+  executor?: ColabExecutor;
+}
+
+const DEFAULT_IO: CliIo = {
+  stdout: (text) => process.stdout.write(text),
+  stderr: (text) => process.stderr.write(text),
+};
+
+interface ParsedArgs {
+  command: string;
+  flags: Map<string, string | boolean>;
+  positionals: string[];
+}
+
+function parseArgv(argv: readonly string[]): ParsedArgs {
+  const flags = new Map<string, string | boolean>();
+  const positionals: string[] = [];
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]!;
+    if (arg === '--') {
+      positionals.push(...argv.slice(i + 1));
+      break;
+    }
+    if (arg.startsWith('--')) {
+      const eq = arg.indexOf('=');
+      if (eq !== -1) {
+        flags.set(arg.slice(2, eq), arg.slice(eq + 1));
+      } else {
+        const key = arg.slice(2);
+        const next = argv[i + 1];
+        if (next !== undefined && !next.startsWith('-')) {
+          flags.set(key, next);
+          i += 1;
+        } else {
+          flags.set(key, true);
+        }
+      }
+    } else if (arg === '-h') {
+      flags.set('help', true);
+    } else if (arg === '-v' || arg === '-V') {
+      flags.set('version', true);
+    } else {
+      positionals.push(arg);
+    }
+  }
+
+  return {
+    command: positionals[0] ?? '',
+    flags,
+    positionals: positionals.slice(1),
+  };
+}
+
+function getStringFlag(flags: Map<string, string | boolean>, name: string): string | undefined {
+  const val = flags.get(name);
+  return typeof val === 'string' ? val : undefined;
+}
+
+function getNumberFlag(flags: Map<string, string | boolean>, name: string): number | undefined {
+  const raw = getStringFlag(flags, name);
+  if (raw === undefined) return undefined;
+  const n = Number.parseFloat(raw);
+  if (!Number.isFinite(n)) {
+    throw new ColabComputeError('INVALID_INPUT', `Flag --${name} must be a finite number (got "${raw}").`);
+  }
+  return n;
+}
+
+function getBoolFlag(flags: Map<string, string | boolean>, name: string): boolean {
+  const val = flags.get(name);
+  if (val === true) return true;
+  if (typeof val === 'string') return val.toLowerCase() === 'true' || val === '1';
+  return false;
+}
+
+const HELP_TEXT = `colab-compute — Google Colab Compute Units CLI & 2x T4 Sharding Engine
+
+Usage:
+  colab-compute <command> [options]
+
+Commands:
+  doctor                  Verify google-colab-cli / WSL bridge, auth, CU balance & active sessions
+  usage                   Print current Colab Compute Unit balance, rate, and active assignments
+  cards                   Show verified Colab hardware specs, VRAM, FP16/BF16 support & pool limits
+  probe                   Non-billing preflight probe for a GPU chain & Ollama model
+  chat                    Run one Ollama /api/chat call inside a managed Colab GPU VM
+  generate                Run one Ollama /api/generate call inside a managed Colab GPU VM
+  embed                   Generate embeddings via Ollama /api/embed inside a Colab GPU VM
+  shard                   Run a JSONL batch across 1..2 T4 (or multi-pool) Colab workers
+  stop                    Stop a running Colab session (--session <name>)
+
+Common options:
+  --gpu <chain>           Card or priority chain: T4 (default) | auto (T4,L4) | L4,T4 | A100 | CPU
+  --shape <shape>         standard (default) | high-mem (guarded automatically for L4/G4)
+  --session <name>        Session name (default: colab-compute)
+  --model <model>         Ollama model (default: qwen2.5:14b)
+  --cap <cu>              Hard aggregate Compute Unit cap
+  --wall-s <sec>          Hard wall-clock limit in seconds
+  --min-balance <cu>      Minimum CU balance required before provisioning (default: 1.0)
+  --max-rate <cu/hr>      Launch-time CU/hr ceiling
+  --workers <n>           Worker count for shard (default: 2 on T4, auto-degrades on 412/503)
+  --input <path.jsonl>    Input JSONL file for shard (each line: {"id":"...","prompt":"..."})
+  --out <path.jsonl>      Output JSONL file for shard summary/results
+  --checkpoint <path>     Checkpoint JSONL path for incremental save & --resume
+  --resume                Skip item IDs already completed in --checkpoint
+  --dry-run               Validate shard plan with zero Colab calls ($0.00)
+  --json                  Machine-readable JSON output
+  --help, -h              Show this help
+  --version, -v           Show package version
+`;
+
+export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): Promise<number> {
+  const parsed = parseArgv(argv);
+  const asJson = getBoolFlag(parsed.flags, 'json');
+
+  if (getBoolFlag(parsed.flags, 'version')) {
+    io.stdout(`${readPackageVersion()}\n`);
+    return 0;
+  }
+  if (getBoolFlag(parsed.flags, 'help') || !parsed.command) {
+    io.stdout(HELP_TEXT);
+    return 0;
+  }
+
+  try {
+    if (parsed.command === 'cards') {
+      const specs = Object.values(COLAB_CARDS);
+      if (asJson) {
+        io.stdout(`${JSON.stringify(specs, null, 2)}\n`);
+      } else {
+        io.stdout('CARD   CLASS  VRAM   DTYPE  POOL  SHAPES              MIN_CU/HR  MAX_OLLAMA_B\n');
+        for (const s of specs) {
+          io.stdout(
+            `${s.card.padEnd(6)} ${s.cardClass.padEnd(6)} ${String(s.vramGb + 'GB').padEnd(6)} ${s.recommendedDtype.padEnd(6)} ${String(s.poolCeiling).padEnd(5)} ${s.allowedShapes.join(',').padEnd(19)} ${s.minRateCuPerHr.toFixed(2).padEnd(10)} ${s.recommendedMaxOllamaModelB}B\n`,
+          );
+        }
+      }
+      return 0;
+    }
+
+    const gpuChain = parseCardChain(getStringFlag(parsed.flags, 'gpu'));
+    const shapeRaw = getStringFlag(parsed.flags, 'shape');
+    const shape: CardShape | undefined =
+      shapeRaw === 'standard' || shapeRaw === 'high-mem' ? shapeRaw : undefined;
+    const minBalanceCu = getNumberFlag(parsed.flags, 'min-balance') ?? 1.0;
+    const maxRateCuPerHr = getNumberFlag(parsed.flags, 'max-rate') ?? null;
+    const capCu = getNumberFlag(parsed.flags, 'cap') ?? null;
+    const wallSec = getNumberFlag(parsed.flags, 'wall-s');
+    const wallMs = wallSec !== undefined ? wallSec * 1000 : null;
+    const session = getStringFlag(parsed.flags, 'session') ?? 'colab-compute';
+    const model = getStringFlag(parsed.flags, 'model') ?? DEFAULT_COLAB_OLLAMA_MODEL;
+
+    const manager = new ColabSessionManager({
+      executor: io.executor,
+      minBalanceCu,
+      maxRateCuPerHr,
+      capCu,
+      wallMs,
+      stopOnExit: !getBoolFlag(parsed.flags, 'keep-alive'),
+    });
+
+    if (parsed.command === 'usage') {
+      const usage = await manager.readUsage();
+      if (asJson) {
+        io.stdout(`${JSON.stringify(usage, null, 2)}\n`);
+      } else {
+        io.stdout(
+          `Balance: ${usage.balanceCu ?? 'unknown'} CU | Rate: ${usage.rateCuPerHr ?? 'unknown'} CU/hr | Active assignments: ${usage.activeAssignments ?? 'unknown'}\n`,
+        );
+      }
+      return 0;
+    }
+
+    if (parsed.command === 'doctor') {
+      const [usage, listed] = await Promise.all([manager.readUsage(), manager.listSessions()]);
+      const report = {
+        ok: true,
+        recommendedCard: 'T4',
+        defaultChain: gpuChain,
+        usage,
+        activeSessions: listed.sessions,
+      };
+      if (asJson) {
+        io.stdout(`${JSON.stringify(report, null, 2)}\n`);
+      } else {
+        io.stdout(
+          `Colab CLI OK | Balance: ${usage.balanceCu ?? 'unknown'} CU | Active sessions: ${listed.sessions.length} | Recommended default: T4 (2x T4 sharding ready)\n`,
+        );
+      }
+      return 0;
+    }
+
+    if (parsed.command === 'probe') {
+      const client = new ColabOllamaClient(manager, {
+        session,
+        cardChain: gpuChain,
+        shape,
+        defaultModel: model,
+      });
+      const result = await client.probe(model);
+      if (asJson) {
+        io.stdout(`${JSON.stringify(result, null, 2)}\n`);
+      } else {
+        io.stdout(
+          `reachable=${result.reachable} ready=${result.ready} session=${result.session} active=${result.sessionActive} chain=${result.cardChain.join(',')} model=${result.model}\n`,
+        );
+      }
+      return result.reachable ? 0 : 1;
+    }
+
+    if (parsed.command === 'stop') {
+      const stopped = await manager.stopSession(session, { force: true });
+      if (asJson) {
+        io.stdout(`${JSON.stringify({ session, stopped })}\n`);
+      } else {
+        io.stdout(stopped ? `Stopped Colab session "${session}".\n` : `Failed to stop "${session}".\n`);
+      }
+      return stopped ? 0 : 1;
+    }
+
+    if (parsed.command === 'chat' || parsed.command === 'generate' || parsed.command === 'embed') {
+      const client = new ColabOllamaClient(manager, {
+        session,
+        cardChain: gpuChain,
+        shape,
+        defaultModel: model,
+      });
+      try {
+        if (parsed.command === 'chat') {
+          const prompt = getStringFlag(parsed.flags, 'prompt') ?? parsed.positionals.join(' ');
+          if (!prompt) {
+            throw new ColabComputeError('INVALID_INPUT', 'chat requires --prompt "<text>".');
+          }
+          const system = getStringFlag(parsed.flags, 'system');
+          const messages = [
+            ...(system ? [{ role: 'system' as const, content: system }] : []),
+            { role: 'user' as const, content: prompt },
+          ];
+          const res = await client.chat({ model, messages });
+          io.stdout(asJson ? `${JSON.stringify(res, null, 2)}\n` : `${res.content}\n`);
+        } else if (parsed.command === 'generate') {
+          const prompt = getStringFlag(parsed.flags, 'prompt') ?? parsed.positionals.join(' ');
+          if (!prompt) {
+            throw new ColabComputeError('INVALID_INPUT', 'generate requires --prompt "<text>".');
+          }
+          const system = getStringFlag(parsed.flags, 'system');
+          const res = await client.generate({ model, prompt, system });
+          io.stdout(asJson ? `${JSON.stringify(res, null, 2)}\n` : `${res.response}\n`);
+        } else {
+          const inputText = getStringFlag(parsed.flags, 'input') ?? parsed.positionals.join(' ');
+          if (!inputText) {
+            throw new ColabComputeError('INVALID_INPUT', 'embed requires --input "<text>".');
+          }
+          const res = await client.embed({ model, input: inputText });
+          io.stdout(`${JSON.stringify(res, null, 2)}\n`);
+        }
+        return 0;
+      } finally {
+        await manager.stopAllOwned();
+      }
+    }
+
+    if (parsed.command === 'shard') {
+      const inputPath = getStringFlag(parsed.flags, 'input');
+      if (!inputPath) {
+        throw new ColabComputeError('INVALID_INPUT', 'shard requires --input <tasks.jsonl>.');
+      }
+      const mode = getStringFlag(parsed.flags, 'mode') ?? 'generate';
+      const workers = getNumberFlag(parsed.flags, 'workers') ?? 2;
+      const dryRun = getBoolFlag(parsed.flags, 'dry-run');
+      const resume = getBoolFlag(parsed.flags, 'resume');
+      const checkpointPath = getStringFlag(parsed.flags, 'checkpoint');
+      const outPath = getStringFlag(parsed.flags, 'out');
+      const rawLines = readFileSync(inputPath, 'utf8')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      if (mode === 'python') {
+        const scriptPath = getStringFlag(parsed.flags, 'script');
+        if (!scriptPath) {
+          throw new ColabComputeError('INVALID_INPUT', 'shard --mode python requires --script <worker.py>.');
+        }
+        const pythonBody = readFileSync(scriptPath, 'utf8');
+        const items: ShardItem<unknown>[] = rawLines.map((line, idx) => {
+          const parsedLine = JSON.parse(line) as { id?: string; payload?: unknown };
+          return {
+            id: typeof parsedLine.id === 'string' ? parsedLine.id : `item-${idx + 1}`,
+            payload: parsedLine.payload !== undefined ? parsedLine.payload : parsedLine,
+          };
+        });
+        const summary = await runShardedPythonBatch(manager, items, pythonBody, {
+          sessionPrefix: session,
+          maxWorkers: workers,
+          cardChain: gpuChain,
+          shape,
+          checkpointPath,
+          resume,
+          dryRun,
+        });
+        if (outPath) {
+          writeFileSync(
+            outPath,
+            summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
+            'utf8',
+          );
+        }
+        io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
+        return summary.failed === 0 && summary.stopReason !== 'no-workers' ? 0 : 1;
+      }
+
+      const ollamaItems: ShardItem<ShardedOllamaTask>[] = rawLines.map((line, idx) => {
+        const row = JSON.parse(line) as {
+          id?: string;
+          prompt?: string;
+          system?: string;
+          messages?: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
+          input?: string | string[];
+          model?: string;
+        };
+        const id = typeof row.id === 'string' ? row.id : `item-${idx + 1}`;
+        const rowModel = row.model ?? model;
+        if (mode === 'chat') {
+          const messages = row.messages ?? [
+            ...(row.system ? [{ role: 'system' as const, content: row.system }] : []),
+            { role: 'user' as const, content: row.prompt ?? '' },
+          ];
+          return { id, payload: { kind: 'chat', request: { model: rowModel, messages } } };
+        }
+        if (mode === 'embed') {
+          return {
+            id,
+            payload: { kind: 'embed', request: { model: rowModel, input: row.input ?? row.prompt ?? '' } },
+          };
+        }
+        return {
+          id,
+          payload: {
+            kind: 'generate',
+            request: { model: rowModel, prompt: row.prompt ?? '', system: row.system },
+          },
+        };
+      });
+
+      const summary = await runShardedOllamaBatch(manager, ollamaItems, {
+        sessionPrefix: session,
+        maxWorkers: workers,
+        cardChain: gpuChain,
+        shape,
+        checkpointPath,
+        resume,
+        dryRun,
+        warmupModel: model,
+      });
+
+      if (outPath) {
+        writeFileSync(
+          outPath,
+          summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
+          'utf8',
+        );
+      }
+      io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
+      return summary.failed === 0 && summary.stopReason !== 'no-workers' ? 0 : 1;
+    }
+
+    io.stderr(`Unknown command "${parsed.command}". Run \`colab-compute --help\`.\n`);
+    return 2;
+  } catch (err) {
+    if (err instanceof ColabComputeError) {
+      if (asJson) {
+        io.stderr(
+          `${JSON.stringify({ error: err.code, message: err.message, hint: err.hint, retryable: err.retryable })}\n`,
+        );
+      } else {
+        io.stderr(`[${err.code}] ${err.message}${err.hint ? `\nHint: ${err.hint}` : ''}\n`);
+      }
+      return err.code === 'INVALID_INPUT' ? 2 : 1;
+    }
+    const msg = scrubColabSecrets(err instanceof Error ? err.message : String(err));
+    io.stderr(`[ERROR] ${msg}\n`);
+    return 1;
+  }
+}
+
+const isDirectMain =
+  typeof process.argv[1] === 'string' &&
+  fileURLToPath(import.meta.url).replace(/\\/g, '/').toLowerCase() ===
+    process.argv[1].replace(/\\/g, '/').toLowerCase();
+
+if (isDirectMain) {
+  runCli(process.argv.slice(2)).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (err) => {
+      process.stderr.write(`${scrubColabSecrets(err instanceof Error ? err.message : String(err))}\n`);
+      process.exitCode = 1;
+    },
+  );
+}
