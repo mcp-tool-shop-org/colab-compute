@@ -1,0 +1,311 @@
+{
+  "authorship": {
+    "parts": [],
+    "places": []
+  },
+  "boundaries": [
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": true,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": ".github",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": true,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "root",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": true,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": [
+          "tests"
+        ]
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "src",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": true,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "tests",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    }
+  ],
+  "churn": {
+    "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
+    "files": [
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": ".gitattributes"
+      },
+      {
+        "commits": 1,
+        "lines": 29,
+        "path": ".github/workflows/ci.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 29,
+        "path": ".github/workflows/codeql.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 17,
+        "path": ".github/workflows/dependency-review.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 21,
+        "path": ".github/workflows/fuzz.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 57,
+        "path": ".github/workflows/release.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 32,
+        "path": ".github/workflows/scorecard.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 7,
+        "path": ".gitignore"
+      },
+      {
+        "commits": 1,
+        "lines": 15,
+        "path": "CHANGELOG.md"
+      },
+      {
+        "commits": 1,
+        "lines": 12,
+        "path": "CONTRIBUTING.md"
+      },
+      {
+        "commits": 1,
+        "lines": 21,
+        "path": "LICENSE"
+      },
+      {
+        "commits": 1,
+        "lines": 123,
+        "path": "README.md"
+      },
+      {
+        "commits": 1,
+        "lines": 20,
+        "path": "SECURITY.md"
+      },
+      {
+        "commits": 1,
+        "lines": 9,
+        "path": "SHIP_GATE.md"
+      },
+      {
+        "commits": 1,
+        "lines": 17,
+        "path": "eslint.config.js"
+      },
+      {
+        "commits": 1,
+        "lines": 2834,
+        "path": "package-lock.json"
+      },
+      {
+        "commits": 1,
+        "lines": 71,
+        "path": "package.json"
+      },
+      {
+        "commits": 1,
+        "lines": 236,
+        "path": "src/cards.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 306,
+        "path": "src/cli-transport.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 432,
+        "path": "src/cli.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 74,
+        "path": "src/index.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 403,
+        "path": "src/ollama.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 38,
+        "path": "src/secrets.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 578,
+        "path": "src/session-manager.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 461,
+        "path": "src/shard-pool.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 333,
+        "path": "src/types.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 134,
+        "path": "tests/cards-and-secrets.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 224,
+        "path": "tests/cli.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 70,
+        "path": "tests/fuzz.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 392,
+        "path": "tests/session-and-ollama.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 401,
+        "path": "tests/shard-pool.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 50,
+        "path": "tests/transport.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 10,
+        "path": "tsconfig.build.json"
+      },
+      {
+        "commits": 1,
+        "lines": 21,
+        "path": "tsconfig.json"
+      },
+      {
+        "commits": 1,
+        "lines": 20,
+        "path": "vitest.config.ts"
+      }
+    ]
+  },
+  "confidence": {
+    "level": "low",
+    "reason": "fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions"
+  },
+  "generatedAt": "2026-12-11T12:35:16.852Z",
+  "generatedFrom": {
+    "commit": "b8ec458da403cc471f8dea3f1f0bb5d7067923cb"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
+  },
+  "pairs": [],
+  "parameters": {
+    "appliedChangesetLimit": 8.75,
+    "changeset": 50,
+    "changesetFraction": 0.25,
+    "cohesionDrop": 0.2,
+    "couplingPopulation": "source",
+    "fallenShared": 3,
+    "floor": "fallen",
+    "floorHeld": false,
+    "floorTrigger": "both",
+    "headDate": "2026-12-11T07:35:03-05:00",
+    "inScopeFiles": 35,
+    "pinnedStart": null,
+    "priorFloor": null,
+    "qualifyingCommits": 0,
+    "qualifyingMinimum": 30,
+    "revisions": 5,
+    "shared": 10,
+    "sharedFloorUsed": 3,
+    "since": "2026-06-14T12:35:03.000Z",
+    "sourceExtensions": [
+      ".js",
+      ".mjs",
+      ".cjs",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".mts",
+      ".cts",
+      ".py",
+      ".rs",
+      ".gd"
+    ],
+    "sourceFileReach": 20,
+    "sourceFileRise": 25,
+    "sourceFilesReachingStrongFloor": 0,
+    "strength": 0.5,
+    "windowDays": 180
+  },
+  "strengthDefinition": "strength is the shared qualifying commits divided by either. either is the number of qualifying commits that touch either file."
+}

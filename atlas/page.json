@@ -1,0 +1,435 @@
+{
+  "authored": [
+    ".github/",
+    "root"
+  ],
+  "breaks": [
+    {
+      "doors": 5,
+      "importedBy": [],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "src",
+      "partLabel": "src"
+    },
+    {
+      "doors": 3,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "tests",
+      "partLabel": "tests"
+    }
+  ],
+  "changes": {
+    "first": true
+  },
+  "changesTogether": [],
+  "changesTogetherNote": [
+    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+  ],
+  "changesTogetherWithTests": 0,
+  "commit": "b8ec458da403cc471f8dea3f1f0bb5d7067923cb",
+  "defaultBranch": "main",
+  "derived": "4 parts, mostly TypeScript (16 files) and JavaScript (1). Work enters through 8 doors; CI, Release and Fuzz each reach 2 parts, and CI is followed because a pull request goes through it. It publishes a package to npm, chosen by the tag. People run colab-compute.",
+  "doors": [
+    {
+      "builds": [
+        "src/"
+      ],
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/ci.yml",
+      "id": ".github/workflows/ci.yml",
+      "landings": [],
+      "name": "CI",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 9
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 6
+        }
+      ],
+      "runs": [
+        "src/cli.ts",
+        "tests/"
+      ],
+      "runsCount": 2,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main",
+        "on a push to main"
+      ]
+    },
+    {
+      "builds": [
+        "src/"
+      ],
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/release.yml",
+      "id": ".github/workflows/release.yml",
+      "landings": [],
+      "name": "Release",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 9
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 6
+        }
+      ],
+      "runs": [
+        "tests/"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [
+        "publishes a package to npm, chosen by the tag",
+        "creates a GitHub release",
+        "uploads SHA256SUMS.txt and files named at run time to the release"
+      ],
+      "stages": [],
+      "triggers": [
+        "when a tag matching `v*` is pushed"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/fuzz.yml",
+      "id": ".github/workflows/fuzz.yml",
+      "landings": [],
+      "name": "Fuzz",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "src",
+          "depth": 1,
+          "files": 9
+        }
+      ],
+      "runs": [
+        "tests/fuzz.test.ts"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": [
+        "on a schedule (`23 7 * * 2`), Tuesday at 07:23 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/codeql.yml",
+      "id": ".github/workflows/codeql.yml",
+      "landings": [],
+      "name": "CodeQL",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "scans code with CodeQL"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main",
+        "on a push to main",
+        "on a schedule (`17 6 * * 1`), Monday at 06:17 UTC"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/dependency-review.yml",
+      "id": ".github/workflows/dependency-review.yml",
+      "landings": [],
+      "name": "Dependency Review",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "reviews dependency changes"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a push to main",
+        "on a schedule (`41 5 * * 3`), Wednesday at 05:41 UTC"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "package.json",
+      "id": "package.json#@mcptoolshop/colab-compute",
+      "kind": "package",
+      "landings": [],
+      "name": "@mcptoolshop/colab-compute",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 9
+        }
+      ],
+      "runs": [
+        "src/index.ts"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": [],
+      "unpublished": true
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "package.json",
+      "id": "package.json#colab-compute",
+      "kind": "command",
+      "landings": [],
+      "name": "colab-compute",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 8
+        }
+      ],
+      "runs": [
+        "src/cli.ts"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    }
+  ],
+  "duplicates": [],
+  "duplicatesLead": null,
+  "duplicatesNote": [],
+  "edges": [
+    {
+      "from": "tests",
+      "fromTests": true,
+      "to": "src"
+    }
+  ],
+  "engine": "1.29.0",
+  "generated": [],
+  "generatedAt": "2026-12-11T12:35:16.852Z",
+  "limits": [
+    "4 writes and 7 reads go to a path their caller passes, not to this repository.",
+    "2 commands are built at run time and not followed.",
+    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions."
+  ],
+  "mainDoor": ".github/workflows/ci.yml",
+  "partLabels": {
+    ".github": ".github",
+    "root": "the repository root",
+    "src": "src",
+    "tests": "tests"
+  },
+  "parts": 4,
+  "readers": [],
+  "repo": "@mcptoolshop/colab-compute",
+  "sequences": [
+    {
+      "alternatives": [
+        {
+          "steps": [
+            {
+              "name": "readUsage",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`readUsage`",
+              "receiver": "ColabSessionManager"
+            }
+          ],
+          "when": "parsed.command === 'usage'"
+        },
+        {
+          "steps": [
+            {
+              "name": "readUsage",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`readUsage`",
+              "receiver": "ColabSessionManager"
+            },
+            {
+              "name": "listSessions",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`listSessions`",
+              "receiver": "ColabSessionManager"
+            }
+          ],
+          "when": "parsed.command === 'doctor'"
+        },
+        {
+          "steps": [
+            {
+              "name": "probe",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`probe`",
+              "receiver": "ColabOllamaClient"
+            }
+          ],
+          "when": "parsed.command === 'probe'"
+        },
+        {
+          "steps": [
+            {
+              "name": "stopSession",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`stopSession`",
+              "receiver": "ColabSessionManager"
+            }
+          ],
+          "when": "parsed.command === 'stop'"
+        },
+        {
+          "steps": [
+            {
+              "name": "runShardedPythonBatch",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`runShardedPythonBatch`"
+            },
+            {
+              "name": "scrubColabSecrets",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`scrubColabSecrets`"
+            }
+          ],
+          "when": "mode === 'python'"
+        }
+      ],
+      "entry": "runCli",
+      "file": "src/cli.ts",
+      "inner": [],
+      "part": "src",
+      "partLabel": "src",
+      "phrase": "`runCli`",
+      "steps": [
+        {
+          "name": "parseCardChain",
+          "part": "src",
+          "partLabel": "src",
+          "phrase": "`parseCardChain`"
+        },
+        {
+          "count": 3,
+          "name": null,
+          "part": "src",
+          "partLabel": "src",
+          "phrase": "`ollama.ts`"
+        },
+        {
+          "name": "stopAllOwned",
+          "part": "src",
+          "partLabel": "src",
+          "phrase": "`stopAllOwned`",
+          "receiver": "ColabSessionManager"
+        }
+      ]
+    }
+  ],
+  "startBeside": [
+    {
+      "files": [
+        "src/session-manager.ts",
+        "src/shard-pool.ts"
+      ],
+      "from": "src/cli.ts"
+    }
+  ],
+  "startDoor": ".github/workflows/ci.yml",
+  "startHere": [
+    ".github/workflows/ci.yml",
+    "src/cli.ts",
+    "src/cards.ts",
+    "src/types.ts",
+    "src/ollama.ts",
+    "src/cli-transport.ts",
+    "src/secrets.ts"
+  ],
+  "summary": null,
+  "summaryFrom": null,
+  "testFiles": 6,
+  "testedBy": {
+    "src": 6
+  },
+  "testedCodeParts": 1,
+  "unnamedWrites": 0,
+  "unread": [],
+  "unreadFiles": 0,
+  "unreadNote": [],
+  "untested": [],
+  "untestedNote": [],
+  "written": 0
+}

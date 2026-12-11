@@ -1,0 +1,2049 @@
+{
+  "boundaries": [
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "5259d9ba4e108d2faa05f016dc2e7286a74b575fc1f1173d1082375b208877fa",
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "hash": "b0dd2565bc8be33352677c7ba57197866ac1661be72179af3f800c7171fb0edd",
+          "path": ".github/workflows/codeql.yml"
+        },
+        {
+          "hash": "4a9c2c394b51c8aaa5eae922f0471a04c9084913941b47414825b15534a26386",
+          "path": ".github/workflows/dependency-review.yml"
+        },
+        {
+          "hash": "0bb2bca989389cfc60a1cf81c4ed356994bdffaebc9b4f2fca1108bfc919de34",
+          "path": ".github/workflows/fuzz.yml"
+        },
+        {
+          "hash": "e0f337683b08db5142b5e25420f713b3bad081ff6a7d4a63b0b9c387101ea4db",
+          "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "b3de3b15508b39a6a08a6805f62f650bbc99dd844813b64033b88a2f42078da4",
+          "path": ".github/workflows/scorecard.yml"
+        }
+      ],
+      "globs": [
+        ".github/**"
+      ],
+      "importConfidence": "full",
+      "name": ".github",
+      "origin": "authored",
+      "role": "config",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+          "path": ".gitattributes"
+        },
+        {
+          "hash": "7d8c08d5074298efa9a20f8341876f17f85c2a2e90c6f63caf6c09423e5a0070",
+          "path": ".gitignore"
+        },
+        {
+          "hash": "52d46f2c7d4c0c871c4db733e1f94c967c4ebcc3b63c9c00b3819b134ff9ab31",
+          "path": "CHANGELOG.md"
+        },
+        {
+          "hash": "2a5f8e86dd7d540ef3ea9ace966ea1f4f3d138bf6e2ac41fc1c74168bb0f965e",
+          "path": "CONTRIBUTING.md"
+        },
+        {
+          "hash": "eb4d87e8ad095f9c0cfc1c8bd13910b695bd39bd5e5972064f8b5027df6a3bdc",
+          "path": "LICENSE"
+        },
+        {
+          "hash": "2c3da31e37556ce89ab17368c7a5cad9bfbecfdc64f3f50a306d0bd903081801",
+          "path": "README.md"
+        },
+        {
+          "hash": "15fe0db9fd2b97576c7eee251f53153b1f5132827732082b6c0b2b3f59d23e3b",
+          "path": "SECURITY.md"
+        },
+        {
+          "hash": "bbc85d10f2ae51ba3889c200a1c2485dd0bc11d783f93eac3e72d478f4c0949a",
+          "path": "SHIP_GATE.md"
+        },
+        {
+          "hash": "8f1356708483e20307780eedca537c1edd431aca812bf98f301184e84a51daec",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40eslint/js",
+              "specifier": "@eslint/js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/typescript-eslint",
+              "specifier": "typescript-eslint",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40eslint/js"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/typescript-eslint"
+            }
+          ],
+          "path": "eslint.config.js"
+        },
+        {
+          "hash": "f4813e3464b8a1adb0e2e41cad4e2b92bb0343acf2aa5f708b70ffe863cb24b2",
+          "path": "package-lock.json"
+        },
+        {
+          "hash": "3f52954cce45c7d030a95d905a043ac539e11735064a61c53171c3324664ed97",
+          "path": "package.json"
+        },
+        {
+          "hash": "9784905ee0892e9ab221f8f4c8830dd024793c3cde9ce6335e091e1e456a7c8a",
+          "path": "tsconfig.build.json"
+        },
+        {
+          "hash": "e9c296b448081f07e640ee0715c162d21769f0228bc389b568432e43209fe009",
+          "path": "tsconfig.json"
+        },
+        {
+          "hash": "29173def2b420c8392ca3aa2cbdb65d0b9056a1e5154230295a8be15f12487c1",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest/config",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "vitest.config.ts"
+        }
+      ],
+      "globs": [
+        "*"
+      ],
+      "importConfidence": "full",
+      "name": "root",
+      "origin": "authored",
+      "role": "config",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 2,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [
+        "src/cli.ts",
+        "src/index.ts"
+      ],
+      "externals": 0,
+      "files": [
+        {
+          "entry": "isValidCard",
+          "entryRule": 4,
+          "exports": [
+            "buildNewSessionArgs",
+            "computeSafeWorkerCap",
+            "isValidCard",
+            "parseCardChain",
+            "resolveCardShape",
+            "validateModelName",
+            "validateSessionName"
+          ],
+          "failurePaths": [
+            {
+              "in": "validateSessionName",
+              "kind": "throw",
+              "line": 172
+            },
+            {
+              "in": "validateModelName",
+              "kind": "throw",
+              "line": 184
+            }
+          ],
+          "hash": "c0fe272bd1c5e819fe6ea055948cab8a16c9746cc365bbd266b2dc040a235c44",
+          "importsFiles": [
+            "src/secrets.ts",
+            "src/types.ts"
+          ],
+          "path": "src/cards.ts",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 135,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/types.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "isValidCard"
+            },
+            {
+              "calls": [
+                {
+                  "line": 135,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/types.ts"
+                  },
+                  "via": "isValidCard"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "parseCardChain"
+            }
+          ]
+        },
+        {
+          "exports": [
+            "classifyCliFailure",
+            "createDefaultColabExecutor",
+            "isAuthError",
+            "isCapacityError",
+            "parseColabSessions",
+            "parseColabUsage",
+            "sessionExistsInOutput"
+          ],
+          "failurePaths": [
+            {
+              "in": "killChild",
+              "kind": "catch",
+              "line": 52
+            },
+            {
+              "in": "createDefaultColabExecutor",
+              "kind": "throw",
+              "line": 139
+            },
+            {
+              "in": "createDefaultColabExecutor",
+              "kind": "throw",
+              "line": 164
+            }
+          ],
+          "hash": "00b2a395e60db4eed90e337e9f6d3db67779bbb58de9c68d4ab8c2de5cf2c77b",
+          "importsFiles": [
+            "src/secrets.ts",
+            "src/types.ts"
+          ],
+          "path": "src/cli-transport.ts"
+        },
+        {
+          "entry": "runCli",
+          "entryRule": 1,
+          "exports": [
+            "runCli"
+          ],
+          "failurePaths": [
+            {
+              "in": "readPackageVersion",
+              "kind": "catch",
+              "line": 23
+            },
+            {
+              "in": "getNumberFlag",
+              "kind": "throw",
+              "line": 95
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 263
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 275
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 283
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 297
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 313
+            },
+            {
+              "in": "runCli",
+              "kind": "catch",
+              "line": 400
+            }
+          ],
+          "hash": "140003c24266912a4b5654d4f8fd101839a4ff8e1ec11e0620b4d866c82aa646",
+          "importsFiles": [
+            "src/cards.ts",
+            "src/ollama.ts",
+            "src/secrets.ts",
+            "src/session-manager.ts",
+            "src/shard-pool.ts",
+            "src/types.ts"
+          ],
+          "path": "src/cli.ts",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "branch": "getBoolFlag(parsed.flags, 'version')",
+                  "line": 148,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "branch": "getBoolFlag(parsed.flags, 'help') || !parsed.command",
+                  "line": 152,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "branch": "parsed.command === 'cards'",
+                  "line": 158,
+                  "name": "COLAB_CARDS",
+                  "passed": true,
+                  "target": {
+                    "file": "src/cards.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'cards'",
+                  "line": 160,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "inner": [
+                    {
+                      "line": 135,
+                      "name": "includes",
+                      "target": {
+                        "file": "src/types.ts"
+                      },
+                      "via": "isValidCard"
+                    }
+                  ],
+                  "line": 172,
+                  "name": "parseCardChain",
+                  "target": {
+                    "file": "src/cards.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'usage'",
+                  "line": 194,
+                  "name": "readUsage",
+                  "receiver": "ColabSessionManager",
+                  "target": {
+                    "file": "src/session-manager.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'usage'",
+                  "line": 196,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "branch": "parsed.command === 'doctor'",
+                  "line": 206,
+                  "name": "readUsage",
+                  "receiver": "ColabSessionManager",
+                  "target": {
+                    "file": "src/session-manager.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'doctor'",
+                  "line": 206,
+                  "name": "listSessions",
+                  "receiver": "ColabSessionManager",
+                  "target": {
+                    "file": "src/session-manager.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'doctor'",
+                  "line": 215,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "branch": "parsed.command === 'probe'",
+                  "line": 231,
+                  "name": "probe",
+                  "receiver": "ColabOllamaClient",
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'probe'",
+                  "line": 231,
+                  "name": "DEFAULT_COLAB_OLLAMA_MODEL",
+                  "passed": true,
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'probe'",
+                  "line": 233,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "branch": "parsed.command === 'stop'",
+                  "line": 243,
+                  "name": "stopSession",
+                  "receiver": "ColabSessionManager",
+                  "target": {
+                    "file": "src/session-manager.ts"
+                  }
+                },
+                {
+                  "branch": "parsed.command === 'stop'",
+                  "line": 245,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "line": 270,
+                  "name": "chat",
+                  "receiver": "ColabOllamaClient",
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "line": 271,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "line": 278,
+                  "name": "generate",
+                  "receiver": "ColabOllamaClient",
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "line": 279,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "line": 285,
+                  "name": "embed",
+                  "receiver": "ColabOllamaClient",
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "line": 286,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "line": 290,
+                  "name": "stopAllOwned",
+                  "receiver": "ColabSessionManager",
+                  "target": {
+                    "file": "src/session-manager.ts"
+                  }
+                },
+                {
+                  "branch": "mode === 'python'",
+                  "line": 323,
+                  "name": "runShardedPythonBatch",
+                  "target": {
+                    "file": "src/shard-pool.ts"
+                  }
+                },
+                {
+                  "branch": "mode === 'python'",
+                  "line": 335,
+                  "name": "scrubColabSecrets",
+                  "target": {
+                    "file": "src/secrets.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "runCli",
+              "truncated": true
+            }
+          ]
+        },
+        {
+          "hash": "afb7868fd8697fb7ba2a18c0bd6cd6a67aca4cd5fe84abd81176e53fec6493ed",
+          "importOrder": [
+            "src/cards.ts",
+            "src/cli-transport.ts",
+            "src/ollama.ts",
+            "src/secrets.ts",
+            "src/session-manager.ts",
+            "src/shard-pool.ts",
+            "src/cli.ts",
+            "src/types.ts"
+          ],
+          "importsFiles": [
+            "src/cards.ts",
+            "src/cli-transport.ts",
+            "src/cli.ts",
+            "src/ollama.ts",
+            "src/secrets.ts",
+            "src/session-manager.ts",
+            "src/shard-pool.ts",
+            "src/types.ts"
+          ],
+          "path": "src/index.ts",
+          "reexportsOnly": true
+        },
+        {
+          "failurePaths": [
+            {
+              "in": "ensureReady",
+              "kind": "catch",
+              "line": 154
+            },
+            {
+              "in": "ensureReady",
+              "kind": "throw",
+              "line": 156
+            },
+            {
+              "in": "ensureReady",
+              "kind": "throw",
+              "line": 165
+            },
+            {
+              "in": "callOllamaApi",
+              "kind": "throw",
+              "line": 199
+            },
+            {
+              "in": "callOllamaApi",
+              "kind": "catch",
+              "line": 208
+            },
+            {
+              "in": "callOllamaApi",
+              "kind": "throw",
+              "line": 213
+            },
+            {
+              "in": "probe",
+              "kind": "catch",
+              "line": 381
+            }
+          ],
+          "hash": "728498746811e5f71ecf8fd1c32275b1308ccdb55379a2b3f5fc8f596cf38688",
+          "importsFiles": [
+            "src/cards.ts",
+            "src/cli-transport.ts",
+            "src/secrets.ts",
+            "src/session-manager.ts",
+            "src/types.ts"
+          ],
+          "path": "src/ollama.ts"
+        },
+        {
+          "exports": [
+            "scrubColabSecrets"
+          ],
+          "hash": "68a701b6b1beaf92e4fbec1febc4957299146a54dbea823da5fee377a65bf392",
+          "importsFiles": [
+            "src/types.ts"
+          ],
+          "path": "src/secrets.ts"
+        },
+        {
+          "failurePaths": [
+            {
+              "in": "assertSafeTransferPath",
+              "kind": "throw",
+              "line": 46
+            },
+            {
+              "in": "assertWithinBudget",
+              "kind": "throw",
+              "line": 133
+            },
+            {
+              "in": "assertWithinBudget",
+              "kind": "throw",
+              "line": 143
+            },
+            {
+              "in": "readUsage",
+              "kind": "throw",
+              "line": 156
+            },
+            {
+              "in": "listSessions",
+              "kind": "throw",
+              "line": 174
+            },
+            {
+              "in": "preflightBeforeProvision",
+              "kind": "throw",
+              "line": 195
+            },
+            {
+              "in": "preflightBeforeProvision",
+              "kind": "throw",
+              "line": 206
+            },
+            {
+              "in": "ensureSession",
+              "kind": "throw",
+              "line": 251
+            },
+            {
+              "in": "provisionOwnedSession",
+              "kind": "throw",
+              "line": 295
+            },
+            {
+              "in": "provisionOwnedSession",
+              "kind": "throw",
+              "line": 305
+            },
+            {
+              "in": "provisionOwnedSession",
+              "kind": "throw",
+              "line": 319
+            },
+            {
+              "in": "execPython",
+              "kind": "throw",
+              "line": 345
+            },
+            {
+              "in": "execPythonJson",
+              "kind": "throw",
+              "line": 385
+            },
+            {
+              "in": "execPythonJson",
+              "kind": "throw",
+              "line": 395
+            },
+            {
+              "in": "execPythonJson",
+              "kind": "catch",
+              "line": 405
+            },
+            {
+              "in": "execPythonJson",
+              "kind": "throw",
+              "line": 406
+            },
+            {
+              "in": "uploadFile",
+              "kind": "throw",
+              "line": 472
+            },
+            {
+              "in": "downloadFile",
+              "kind": "throw",
+              "line": 498
+            },
+            {
+              "in": "stopSession",
+              "kind": "catch",
+              "line": 533
+            }
+          ],
+          "hash": "e905119bfa2564df3881a6b3fb10f588d50b3f230bca1f4ef48af121eee5b3e2",
+          "importsFiles": [
+            "src/cards.ts",
+            "src/cli-transport.ts",
+            "src/secrets.ts",
+            "src/types.ts"
+          ],
+          "path": "src/session-manager.ts",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 58,
+                  "name": "isValidCard",
+                  "target": {
+                    "file": "src/cards.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "inferCardFromHardware"
+            }
+          ]
+        },
+        {
+          "exports": [
+            "runShardedOllamaBatch",
+            "runShardedPythonBatch"
+          ],
+          "failurePaths": [
+            {
+              "in": "loadResumedOutcomes",
+              "kind": "catch",
+              "line": 49
+            },
+            {
+              "in": "run",
+              "kind": "catch",
+              "line": 178
+            },
+            {
+              "in": "run",
+              "kind": "throw",
+              "line": 202
+            },
+            {
+              "in": "runWorkerLoop",
+              "kind": "catch",
+              "line": 257
+            },
+            {
+              "in": "runWorkerLoop",
+              "kind": "throw",
+              "line": 266
+            },
+            {
+              "in": "runWorkerLoop",
+              "kind": "catch",
+              "line": 292
+            }
+          ],
+          "hash": "f28c1101f1d8bcf370fc87c6f5c379274ea834f24922ffa127acf18eaa660221",
+          "importsFiles": [
+            "src/cards.ts",
+            "src/ollama.ts",
+            "src/secrets.ts",
+            "src/session-manager.ts",
+            "src/types.ts"
+          ],
+          "path": "src/shard-pool.ts",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 58,
+                  "name": "scrubColabSecrets",
+                  "target": {
+                    "file": "src/secrets.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "appendCheckpointRecord"
+            }
+          ]
+        },
+        {
+          "hash": "8d3a880e04431324a82eb972f11ff70c3a621064fe6936e7ccb5f80453790aae",
+          "importsFiles": [
+            "src/ollama.ts",
+            "src/session-manager.ts"
+          ],
+          "path": "src/types.ts"
+        }
+      ],
+      "globs": [
+        "src/**"
+      ],
+      "importConfidence": "full",
+      "name": "src",
+      "origin": "authored",
+      "outsidePlaces": [
+        {
+          "reads": 7,
+          "where": [
+            "caller"
+          ],
+          "writes": 4
+        }
+      ],
+      "outsideReads": 7,
+      "outsideWrites": 4,
+      "role": "code",
+      "testRunners": [
+        "vitest"
+      ],
+      "testedBy": 6,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "6527a985c3cac4665cd0502a5d183b5c60164e8408c0820b173e1439e436f7d4",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/cards-and-secrets.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "2f01c44acf705a89d3882bc67a7c7aa35b873ff47f014b7397bb428ca174a777",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/cli.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "7aa8c0a5b58e1a5d9dd28025d99ed13526105d151b735ae70a6b29c0a10050b8",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/fuzz.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "c04b3d055f8a23b02c4d16c8c47837afc6fd4f743a314c2e48834cb22a0f1edc",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/session-and-ollama.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "3c9350685d674c474cda2dc6536a7cecb00a5fc1958b9d5d0f8217d6c56a39d2",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/shard-pool.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "a0687bb73376b200a83a51f2a4d2742bc10e9335f010e0d81e2db03645a8dbef",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/transport.test.ts",
+          "testFramework": "vitest"
+        }
+      ],
+      "globs": [
+        "tests/**"
+      ],
+      "importConfidence": "full",
+      "name": "tests",
+      "origin": "authored",
+      "role": "test",
+      "testRunners": [
+        "vitest"
+      ],
+      "testedBy": 0,
+      "unresolvedSites": 0
+    }
+  ],
+  "doors": [
+    {
+      "checksCount": 0,
+      "commands": [
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "2"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "3"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "4"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "node"
+          ],
+          "step": "5"
+        }
+      ],
+      "elsewhere": [],
+      "file": ".github/workflows/ci.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "verify",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                },
+                {
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "${{ matrix.node }}"
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [
+        {
+          "job": "verify",
+          "path": "tsconfig.build.json"
+        }
+      ],
+      "name": "CI",
+      "permissions": [
+        "contents:read"
+      ],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 9
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 6
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "built": true,
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "eslint eslint.config.js"
+        },
+        {
+          "job": "verify",
+          "path": "src/cli.ts",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "tests/",
+          "runKind": "executes",
+          "via": "eslint eslint.config.js"
+        }
+      ],
+      "runsCount": 3,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "tests": [
+        {
+          "config": "vitest.config.ts",
+          "coverage": true,
+          "files": 6,
+          "job": "verify",
+          "runner": "vitest",
+          "step": "4",
+          "through": [
+            "npm run verify",
+            "npm run test:coverage"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request"
+        },
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "push"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/setup-node"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/codeql.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analyze",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "CodeQL",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request"
+        },
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "push"
+        },
+        {
+          "cron": "17 6 * * 1",
+          "event": "schedule"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "github/codeql-action/analyze",
+        "github/codeql-action/init"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/dependency-review.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "dependency-review",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "Dependency Review",
+      "permissions": [
+        "contents:read"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/dependency-review-action"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [
+        {
+          "dir": "",
+          "job": "fuzz",
+          "programs": [
+            "npm"
+          ],
+          "step": "2"
+        },
+        {
+          "dir": "",
+          "job": "fuzz",
+          "programs": [
+            "npm"
+          ],
+          "step": "3"
+        }
+      ],
+      "elsewhere": [],
+      "file": ".github/workflows/fuzz.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "fuzz",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "24"
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "Fuzz",
+      "permissions": [
+        "contents:read"
+      ],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "src",
+          "depth": 1,
+          "enters": {
+            "file": "src/index.ts",
+            "from": "tests/fuzz.test.ts"
+          },
+          "files": 9
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "job": "fuzz",
+          "matched": true,
+          "path": "tests/fuzz.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "tests": [
+        {
+          "config": "vitest.config.ts",
+          "files": 1,
+          "job": "fuzz",
+          "runner": "vitest",
+          "step": "3",
+          "through": [
+            "npm run test:fuzz"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "cron": "23 7 * * 2",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/setup-node"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "npm"
+          ],
+          "step": "2"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "npm"
+          ],
+          "step": "3"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "npm"
+          ],
+          "step": "4"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "2",
+            "echo",
+            "node"
+          ],
+          "step": "Verify tag matches package.json version"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "echo",
+            "npm",
+            "sha256sum"
+          ],
+          "step": "Pack tarball, generate CycloneDX SBOM & SHA256SUMS"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "npm"
+          ],
+          "step": "Publish to npm via OIDC Trusted Publishing"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "gh"
+          ],
+          "step": "Create atomic Immutable GitHub Release"
+        }
+      ],
+      "elsewhere": [],
+      "file": ".github/workflows/release.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "publish",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "24"
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [
+        {
+          "job": "publish",
+          "path": "package.json"
+        },
+        {
+          "job": "publish",
+          "path": "tsconfig.build.json"
+        }
+      ],
+      "name": "Release",
+      "permissions": [
+        "attestations:write",
+        "contents:write",
+        "id-token:write"
+      ],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 9
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 6
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "built": true,
+          "directory": true,
+          "job": "publish",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "eslint eslint.config.js"
+        },
+        {
+          "directory": true,
+          "job": "publish",
+          "matched": true,
+          "path": "tests/",
+          "runKind": "executes",
+          "via": "eslint eslint.config.js"
+        }
+      ],
+      "runsCount": 2,
+      "secrets": [
+        "GITHUB_TOKEN"
+      ],
+      "sends": {
+        "assets": [
+          "file:SHA256SUMS.txt",
+          "files"
+        ],
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "packages": [
+          {
+            "chosenBy": "tag",
+            "registry": "npm"
+          }
+        ],
+        "publishes": true,
+        "publishesTo": [
+          "npm"
+        ],
+        "releases": true
+      },
+      "stages": [],
+      "tests": [
+        {
+          "config": "vitest.config.ts",
+          "coverage": true,
+          "files": 6,
+          "job": "publish",
+          "runner": "vitest",
+          "step": "4",
+          "through": [
+            "npm run verify",
+            "npm run test:coverage"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "event": "push",
+          "tags": [
+            "v*"
+          ]
+        }
+      ],
+      "uses": [
+        "actions/attest-build-provenance",
+        "actions/checkout",
+        "actions/setup-node"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "all:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "push"
+        },
+        {
+          "cron": "41 5 * * 3",
+          "event": "schedule"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "entry": "src/index.ts",
+      "file": "package.json",
+      "kind": "package",
+      "landings": [],
+      "mentions": [],
+      "name": "@mcptoolshop/colab-compute",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 9
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "src/index.ts",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unpublished": true,
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "package.json",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "colab-compute",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 8
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "src/cli.ts",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "uses": [],
+      "usesWorkflowToken": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
+      "to": "src"
+    }
+  ],
+  "engine": "1.29.0",
+  "generatedFrom": {
+    "commit": "b8ec458da403cc471f8dea3f1f0bb5d7067923cb",
+    "tracked": 35
+  },
+  "landings": [
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
+        {
+          "by": "src/cli.ts",
+          "call": "readFileSync",
+          "confidence": "ast"
+        }
+      ],
+      "target": "package.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "vitest.config.ts",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "src/index.ts",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "tsconfig.build.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tsconfig.build.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "tsconfig.json",
+      "writers": []
+    }
+  ],
+  "manifests": [
+    {
+      "name": "@mcptoolshop/colab-compute",
+      "path": "package.json",
+      "role": "root",
+      "roleFrom": "the root manifest",
+      "version": "0.1.0"
+    }
+  ],
+  "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@eslint/js",
+      "purl": "pkg:npm/%40eslint/js",
+      "range": "^10.0.1",
+      "version": "10.0.1",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@types/node",
+      "purl": "pkg:npm/%40types/node",
+      "range": "^22.15.0",
+      "version": "22.20.8",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@vitest/coverage-v8",
+      "purl": "pkg:npm/%40vitest/coverage-v8",
+      "range": "^4.1.12",
+      "version": "4.1.12",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "eslint",
+      "purl": "pkg:npm/eslint",
+      "range": "^10.16.0",
+      "version": "10.16.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "typescript",
+      "purl": "pkg:npm/typescript",
+      "range": "^5.8.3",
+      "version": "5.9.3",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "typescript-eslint",
+      "purl": "pkg:npm/typescript-eslint",
+      "range": "^8.40.0",
+      "version": "8.75.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "vitest",
+      "purl": "pkg:npm/vitest",
+      "range": "^4.1.12",
+      "version": "4.1.12",
+      "versionFrom": "package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [],
+  "submodules": [],
+  "symlinks": [],
+  "testFiles": 6,
+  "unassigned": []
+}
