@@ -1,0 +1,15 @@
+# Coverage thresholds are enforced deterministically by Vitest in `npm run verify`.
+# Codecov provides patch-level visibility and test result history without blocking merges.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+comment:
+  layout: "condensed_header, condensed_files, condensed_footer"
+  hide_project_coverage: true
+  require_changes: false

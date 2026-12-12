@@ -2,6 +2,20 @@
 
 All notable changes to `@mcptoolshop/colab-compute` are documented here.
 
+## [0.2.0] - 2026-12-12
+
+### Added
+- **Landing Page & 7-Page Starlight Handbook (`site/`):** Published full `@mcptoolshop/site-theme` product site and Pagefind-searchable Starlight handbook (`Getting Started`, `Hardware Catalog & Shape Guards`, `Zero-Tunnel Ollama Transport`, `2× T4 Horizontal Sharding`, `CLI & API Reference`, and `Security & Budget Discipline`), plus canonical dual-GPU brand mark in `mcp-tool-shop-org/brand`.
+- **Tarball & Version Integrity Gates (`scripts/check-pack.mjs`, `tests/version-alignment.test.ts`):** Added `npm run pack:check` (`< 100 KiB` packed budget, required entrypoints, zero test/site/checkpoint/sourcemap leaks) and automated `package.json` / `package-lock.json` / `CHANGELOG.md` version parity checks.
+- **Supply-Chain & OpenSSF Hardening (`.github/`):** Least-privilege `permissions: {}` across all workflows, keyless Sigstore Cosign `.sigstore.json` bundle signing alongside SLSA provenance and CycloneDX SBOMs on immutable releases, isolated OIDC Codecov uploads (`codecov.yml`), TruffleHog OSS secret scanning, `.github/dependabot.yml`, and PR-time `site/` Starlight build + zero-vulnerability audit verification.
+
+### Fixed
+- **POSIX Symlink CLI Entrypoint (`src/cli.ts`):** Added `isDirectMainModule()` using `realpathSync()` so invoking `colab-compute` through `npx` or `node_modules/.bin/colab-compute` symlinks on Linux and macOS executes cleanly instead of exiting silently.
+- **Negative Numeric Flag Parsing & Strict CLI Validation (`src/cli.ts`):** Fixed `parseArgv()` so negative numeric arguments (such as `--min-balance -1` or `--cap -5`) are parsed as flag values and rejected with exit code `2` (`INVALID_INPUT`) rather than treated as boolean flags; added strict validation for `--shape`, `--mode`, and positive numeric bounds.
+
+### Security
+- **Owner-Only File Permissions & Path Hardening (`src/shard-pool.ts`, `src/cli.ts`, `src/cards.ts`, `src/cli-transport.ts`):** Enforced `0700` directory and `0600` file permissions (with atomic temp-file rename on `--out` and a `64 MiB` pre-parse checkpoint size cap), full ASCII control-byte (`\x00-\x1f`, `\x7f`) rejection via `assertSafePath()`, Ollama Cloud tag (`:cloud` / `-cloud`) rejection in `validateModelName()`, and a `32 MiB` subprocess stdout/stderr cap (`maxBufferBytes`) in `spawnRaw()`.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added

@@ -5,6 +5,7 @@ import {
   AUTO_GPU_CHAIN,
   COLAB_CARDS,
   DEFAULT_CARD,
+  assertSafePath,
   buildNewSessionArgs,
   classifyCliFailure,
   computeSafeWorkerCap,
@@ -65,12 +66,21 @@ describe('cards, shape guards, parsers, and secret scrubbing', () => {
     expect(computeSafeWorkerCap(3, ['T4'], [['T4'], ['T4'], ['L4']])).toBe(3);
   });
 
-  it('rejects dash-prefixed or malformed session and model names', () => {
+  it('rejects dash-prefixed or malformed session, model, and file paths including Ollama Cloud tags', () => {
     expect(validateSessionName('cw-worker_1.ok')).toBe('cw-worker_1.ok');
     expect(() => validateSessionName('-evil')).toThrow(/Invalid Colab session name/);
     expect(() => validateSessionName('bad name')).toThrow(/Invalid Colab session name/);
     expect(validateModelName('qwen2.5:14b')).toBe('qwen2.5:14b');
     expect(() => validateModelName('--flag')).toThrow(/Invalid model name/);
+    expect(() => validateModelName('deepseek-v3:cloud')).toThrow(/Ollama Cloud model tag/);
+    expect(() => validateModelName('qwen3-coder-cloud:latest')).toThrow(/Ollama Cloud model tag/);
+
+    expect(assertSafePath('checkpoints/run-1.jsonl', 'checkpoint')).toBe('checkpoints/run-1.jsonl');
+    expect(() => assertSafePath('', 'input')).toThrow(/Invalid input path/);
+    expect(() => assertSafePath('-rf', 'input')).toThrow(/Invalid input path/);
+    expect(() => assertSafePath('bad\x00path.jsonl', 'input')).toThrow(/Invalid input path/);
+    expect(() => assertSafePath('bad\x1b[31mpath.jsonl', 'output')).toThrow(/Invalid output path/);
+    expect(() => assertSafePath('bad\x7fpath.jsonl', 'script')).toThrow(/Invalid script path/);
   });
 
   it('parses colab usage, session tables, failure classes, and scrubs all credential shapes', () => {

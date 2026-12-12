@@ -19,12 +19,15 @@ interface SpawnOutcome extends ColabExecResult {
   enoent?: boolean;
 }
 
+const DEFAULT_MAX_BUFFER_BYTES = 32 * 1024 * 1024; // 32 MiB
+
 function spawnRaw(
   cmd: string,
   args: readonly string[],
   opts: ColabExecOptions = {},
 ): Promise<SpawnOutcome> {
   const timeoutMs = opts.timeoutMs ?? 30_000;
+  const maxBufferBytes = opts.maxBufferBytes ?? DEFAULT_MAX_BUFFER_BYTES;
 
   if (opts.signal?.aborted) {
     return Promise.reject(new ColabComputeError('ABORTED', 'Colab CLI call aborted before start.'));
@@ -39,6 +42,7 @@ function spawnRaw(
 
     let stdout = '';
     let stderr = '';
+    let totalBytes = 0;
     let settled = false;
 
     const cleanup = (): void => {
@@ -52,6 +56,26 @@ function spawnRaw(
       } catch {
         // Ignore already-exited child errors
       }
+    };
+
+    const checkBufferLimit = (chunk: string): boolean => {
+      totalBytes += Buffer.byteLength(chunk, 'utf8');
+      if (totalBytes > maxBufferBytes) {
+        if (!settled) {
+          settled = true;
+          cleanup();
+          killChild();
+          reject(
+            new ColabComputeError(
+              'EXEC_FAILED',
+              `Colab CLI output exceeded maxBufferBytes (${maxBufferBytes} bytes).`,
+              'Write large payloads to a file inside the VM and transfer with downloadFile(), or raise maxBufferBytes.',
+            ),
+          );
+        }
+        return false;
+      }
+      return true;
     };
 
     const onAbort = (): void => {
@@ -83,10 +107,10 @@ function spawnRaw(
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
     child.stdout.on('data', (chunk: string) => {
-      stdout += chunk;
+      if (checkBufferLimit(chunk)) stdout += chunk;
     });
     child.stderr.on('data', (chunk: string) => {
-      stderr += chunk;
+      if (checkBufferLimit(chunk)) stderr += chunk;
     });
 
     child.on('error', (err: NodeJS.ErrnoException) => {
