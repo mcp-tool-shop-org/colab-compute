@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import {
   COLAB_CARDS,
   DEFAULT_CARD,
+  assertSafePath,
   buildNewSessionArgs,
   isValidCard,
   resolveCardShape,
@@ -39,18 +40,6 @@ import type {
 } from './types.js';
 
 const DEFAULT_MIN_BALANCE_CU = 1.0;
-
-function assertSafeTransferPath(p: string, label: string): string {
-  const trimmed = p.trim();
-  if (!trimmed || trimmed.startsWith('-') || /[\r\n\0]/.test(trimmed)) {
-    throw new ColabComputeError(
-      'INVALID_INPUT',
-      `Invalid ${label} path "${trimmed}".`,
-      'Paths must be non-empty, must not begin with "-", and must not contain control characters.',
-    );
-  }
-  return trimmed;
-}
 
 function inferCardFromHardware(hardware: string): ColabCard {
   const upper = hardware.toUpperCase();
@@ -459,8 +448,8 @@ export class ColabSessionManager {
     signal?: AbortSignal,
   ): Promise<void> {
     const safeName = validateSessionName(sessionName);
-    const safeLocal = assertSafeTransferPath(localPath, 'local upload');
-    const safeRemote = assertSafeTransferPath(remotePath, 'remote upload');
+    const safeLocal = assertSafePath(localPath, 'local upload');
+    const safeRemote = assertSafePath(remotePath, 'remote upload');
     this.assertWithinBudget();
 
     const res = await this.executor(['upload', '-s', safeName, safeLocal, safeRemote], {
@@ -486,8 +475,8 @@ export class ColabSessionManager {
     signal?: AbortSignal,
   ): Promise<void> {
     const safeName = validateSessionName(sessionName);
-    const safeRemote = assertSafeTransferPath(remotePath, 'remote download');
-    const safeLocal = assertSafeTransferPath(localPath, 'local download');
+    const safeRemote = assertSafePath(remotePath, 'remote download');
+    const safeLocal = assertSafePath(localPath, 'local download');
 
     const res = await this.executor(['download', '-s', safeName, safeRemote, safeLocal], {
       timeoutMs,

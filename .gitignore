@@ -5,3 +5,9 @@ coverage/
 .env
 .DS_Store
 Thumbs.db
+junit.xml
+audit-report.json
+.polyglot-cache.json
+site/.astro/
+site/dist/
+site/node_modules/

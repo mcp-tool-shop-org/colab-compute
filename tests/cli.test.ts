@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { runCli, type ColabExecResult, type ColabExecutor } from '../src/index.js';
+import { isDirectMainModule, runCli, type ColabExecResult, type ColabExecutor } from '../src/index.js';
 
 const tempDirs: string[] = [];
 
@@ -220,5 +222,59 @@ describe('colab-compute CLI', () => {
     const stopPlainFail = createIo(async () => ({ code: 1, stdout: '', stderr: 'fail' }));
     expect(await runCli(['stop', '--session', 'nope'], stopPlainFail.io)).toBe(1);
     expect(stopPlainFail.getOut()).toContain('Failed to stop');
+
+    // Strict --shape, --mode, numeric bounds, and control-byte path rejection
+    const badShape = createIo(executor);
+    expect(await runCli(['probe', '--shape', 'ultra-ram'], badShape.io)).toBe(2);
+    expect(badShape.getErr()).toContain('--shape must be "standard" or "high-mem"');
+
+    const badMode = createIo(executor);
+    expect(await runCli(['shard', '--input', inputJsonl, '--mode', 'bogus'], badMode.io)).toBe(2);
+    expect(badMode.getErr()).toContain('--mode must be generate, chat, embed, or python');
+
+    const badCap = createIo(executor);
+    expect(await runCli(['probe', '--cap', '0'], badCap.io)).toBe(2);
+    expect(badCap.getErr()).toContain('--cap must be > 0');
+
+    const badMinBal = createIo(executor);
+    expect(await runCli(['probe', '--min-balance', '-1'], badMinBal.io)).toBe(2);
+    expect(badMinBal.getErr()).toContain('--min-balance must be >= 0');
+
+    const badCtrlOut = createIo(executor);
+    expect(await runCli(['shard', '--input', inputJsonl, '--out', 'bad\x00out.jsonl', '--dry-run'], badCtrlOut.io)).toBe(2);
+    expect(badCtrlOut.getErr()).toContain('INVALID_INPUT');
+  });
+
+  it('resolves direct main entrypoint across both direct paths and symlinks (.bin/colab-compute)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'colab-bin-link-'));
+    tempDirs.push(dir);
+    const targetFile = join(dir, 'cli-target.js');
+    writeFileSync(targetFile, 'console.log("ok");\n', 'utf8');
+    const targetUrl = pathToFileURL(targetFile).href;
+
+    expect(isDirectMainModule(targetUrl, undefined)).toBe(false);
+    expect(isDirectMainModule(targetUrl, '')).toBe(false);
+    expect(isDirectMainModule(targetUrl, targetFile)).toBe(true);
+    expect(isDirectMainModule(targetUrl, join(dir, 'nonexistent.js'))).toBe(false);
+
+    const linkPath = join(dir, 'colab-compute-bin');
+    let symlinkCreated = false;
+    try {
+      symlinkSync(targetFile, linkPath, 'file');
+      symlinkCreated = true;
+    } catch {
+      // Unprivileged Windows without Developer Mode may disallow file symlinks; POSIX CI always runs this
+    }
+    if (symlinkCreated) {
+      expect(isDirectMainModule(targetUrl, linkPath)).toBe(true);
+    }
+
+    // Real shipped dist/cli.js subprocess smoke check if already built
+    const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const distCli = join(repoRoot, 'dist', 'cli.js');
+    if (existsSync(distCli)) {
+      const verOut = execFileSync(process.execPath, [distCli, '--version'], { encoding: 'utf8' }).trim();
+      expect(verOut).toMatch(/^\d+\.\d+\.\d+$/);
+    }
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@mcptoolshop/colab-compute",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency Node.js/TypeScript engine and CLI for spending Google Colab Compute Units safely — T4-first capacity fallback, ToS-compliant Ollama-over-Colab, 2x T4 horizontal task sharding, CU budget caps, and orphan-VM cleanup.",
   "type": "module",
   "main": "dist/index.js",
@@ -29,7 +29,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:fuzz": "vitest run tests/fuzz.test.ts",
-    "verify": "npm run typecheck && npm run lint && npm run test:coverage && npm run build",
+    "pack:check": "node scripts/check-pack.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run pack:check",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -53,7 +54,7 @@
   "bugs": {
     "url": "https://github.com/mcp-tool-shop-org/colab-compute/issues"
   },
-  "homepage": "https://github.com/mcp-tool-shop-org/colab-compute#readme",
+  "homepage": "https://mcp-tool-shop-org.github.io/colab-compute/",
   "dependencies": {},
   "devDependencies": {
     "@eslint/js": "^10.0.1",

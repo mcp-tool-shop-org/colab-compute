@@ -5,6 +5,7 @@ export {
   COLAB_CARDS,
   DEFAULT_CARD,
   TOTAL_ACCOUNT_SESSION_CEILING,
+  assertSafePath,
   buildNewSessionArgs,
   computeSafeWorkerCap,
   isValidCard,
@@ -31,12 +32,13 @@ export { ColabComputeError, scrubColabSecrets } from './secrets.js';
 export { ColabSessionManager } from './session-manager.js';
 export {
   ColabShardPool,
+  MAX_CHECKPOINT_FILE_BYTES,
   runShardedOllamaBatch,
   runShardedPythonBatch,
   type ShardedOllamaResult,
   type ShardedOllamaTask,
 } from './shard-pool.js';
-export { runCli, type CliIo } from './cli.js';
+export { isDirectMainModule, runCli, type CliIo } from './cli.js';
 export {
   COLAB_CARDS_LIST,
   type CardClass,

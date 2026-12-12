@@ -8,6 +8,14 @@ boundaries:
     globs:
       - "*"
     role: config
+  - name: scripts
+    globs:
+      - scripts/**
+    role: config
+  - name: site
+    globs:
+      - site/**
+    role: docs
   - name: src
     globs:
       - src/**

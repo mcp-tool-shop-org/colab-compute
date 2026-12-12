@@ -9,27 +9,35 @@
       "externals": 0,
       "files": [
         {
-          "hash": "5259d9ba4e108d2faa05f016dc2e7286a74b575fc1f1173d1082375b208877fa",
+          "hash": "eca57487a00313f979ee99530128208ccb10ba15868cc9d2aa5536c960e61aa0",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "fc68e131f7ab63d12f6ff102b9dbd3e41ba25de516b5545ee8990b65a99ef397",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "b0dd2565bc8be33352677c7ba57197866ac1661be72179af3f800c7171fb0edd",
+          "hash": "0845ef58ba4b650fbf47e9fdac480b1890f2f98816e5b054c8b8caab77d00d0f",
           "path": ".github/workflows/codeql.yml"
         },
         {
-          "hash": "4a9c2c394b51c8aaa5eae922f0471a04c9084913941b47414825b15534a26386",
+          "hash": "9506efe8308b2d73a3546828c92ba01c800a4bd8852b0ce887a3aebf6bc824f2",
           "path": ".github/workflows/dependency-review.yml"
         },
         {
-          "hash": "0bb2bca989389cfc60a1cf81c4ed356994bdffaebc9b4f2fca1108bfc919de34",
+          "hash": "f3b9698e9a8c71074514ebad0e0e21a46b3f0908bcb93b3b2c318f4637336a14",
           "path": ".github/workflows/fuzz.yml"
         },
         {
-          "hash": "e0f337683b08db5142b5e25420f713b3bad081ff6a7d4a63b0b9c387101ea4db",
+          "hash": "909f5a7d25d423a20ea240ad944d9e9523a945d5bfd70f088ecbf55889f77f6a",
+          "path": ".github/workflows/pages.yml"
+        },
+        {
+          "hash": "3d643632186a3f779bfc84295bbf6f31c45d36bf56d2a84adbea867f0c466e4f",
           "path": ".github/workflows/release.yml"
         },
         {
-          "hash": "b3de3b15508b39a6a08a6805f62f650bbc99dd844813b64033b88a2f42078da4",
+          "hash": "b07664461892110ffe8b1cb945a498c4a97877cb6527d3d250d27f92b0cbee36",
           "path": ".github/workflows/scorecard.yml"
         }
       ],
@@ -56,11 +64,11 @@
           "path": ".gitattributes"
         },
         {
-          "hash": "7d8c08d5074298efa9a20f8341876f17f85c2a2e90c6f63caf6c09423e5a0070",
+          "hash": "adb6a859d4a4c7c88d095943b4351ccb3aa49c120d65eb50a20fe034160c13d9",
           "path": ".gitignore"
         },
         {
-          "hash": "52d46f2c7d4c0c871c4db733e1f94c967c4ebcc3b63c9c00b3819b134ff9ab31",
+          "hash": "7f37233f50d593b991d9b0c79448c83e9592c9b0ff631a64df0ebe564eccef56",
           "path": "CHANGELOG.md"
         },
         {
@@ -72,16 +80,20 @@
           "path": "LICENSE"
         },
         {
-          "hash": "2c3da31e37556ce89ab17368c7a5cad9bfbecfdc64f3f50a306d0bd903081801",
+          "hash": "369b4ed3a24d4e212daf6802a74826327ce02a761160141b87a139ec2e820482",
           "path": "README.md"
         },
         {
-          "hash": "15fe0db9fd2b97576c7eee251f53153b1f5132827732082b6c0b2b3f59d23e3b",
+          "hash": "dd3517cda42b106026cbb07c636a059bd219de3a3ebab2aa75d413772f66ff66",
           "path": "SECURITY.md"
         },
         {
-          "hash": "bbc85d10f2ae51ba3889c200a1c2485dd0bc11d783f93eac3e72d478f4c0949a",
+          "hash": "fcb3da5bf0811de0fb704013941c7d33734d8d40646e70b88077cdd755c119ad",
           "path": "SHIP_GATE.md"
+        },
+        {
+          "hash": "74684a7f1d9652d43e02f7b67f3550d3fa19590b1ee74014c1300be991942875",
+          "path": "codecov.yml"
         },
         {
           "hash": "8f1356708483e20307780eedca537c1edd431aca812bf98f301184e84a51daec",
@@ -124,11 +136,11 @@
           "path": "eslint.config.js"
         },
         {
-          "hash": "f4813e3464b8a1adb0e2e41cad4e2b92bb0343acf2aa5f708b70ffe863cb24b2",
+          "hash": "b0b5f239244f7b9fe854126b30552dd75c920be10d6fac2fa6c62869aba382e2",
           "path": "package-lock.json"
         },
         {
-          "hash": "3f52954cce45c7d030a95d905a043ac539e11735064a61c53171c3324664ed97",
+          "hash": "cbac3d0045bf706175aef3f33340d8b103f9d91ed40498706eeea66b65ef19b8",
           "path": "package.json"
         },
         {
@@ -140,7 +152,7 @@
           "path": "tsconfig.json"
         },
         {
-          "hash": "29173def2b420c8392ca3aa2cbdb65d0b9056a1e5154230295a8be15f12487c1",
+          "hash": "6ffe0c529d33cd7af285b04d69679394a7db281099da1db79c4948a8138ebb24",
           "importNames": [
             {
               "form": "import",
@@ -176,6 +188,327 @@
     },
     {
       "dynamicReads": 0,
+      "dynamicSpawns": 1,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "c0557e91e14f2b1b2181f87318953a24834659366b0d0bea9326b9ed97f039cb",
+          "path": "scripts/check-pack.mjs"
+        }
+      ],
+      "globs": [
+        "scripts/**"
+      ],
+      "importConfidence": "full",
+      "name": "scripts",
+      "origin": "authored",
+      "role": "config",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "e96bbe28aa829c41cef0a8b1123aa017c3086109ea313495c6157567832e1a76",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
+          "path": "site/astro.config.mjs"
+        },
+        {
+          "hash": "084442ceeef7c138124e5e5e067613950c7b279e1dfd9ae48c793a8e59c22db3",
+          "path": "site/package-lock.json"
+        },
+        {
+          "hash": "32aeddde07b41f7023f02ef9cdd9e0bacd5283452b0fdbded8bdbe3b7e58172b",
+          "path": "site/package.json"
+        },
+        {
+          "hash": "db3c76ae1d22efa9f6c9a1cf3d8b1f45a5e94210d34e4b518006018e7d3d097d",
+          "path": "site/public/favicon.svg"
+        },
+        {
+          "hash": "2f89d7efb6f70bbc0a0e07475001dd0e83023010dc79a18449ecd4c94ec68c2b",
+          "path": "site/src/assets/logo.png"
+        },
+        {
+          "constantOnly": true,
+          "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/content.config.ts"
+        },
+        {
+          "hash": "e80b879125b0de830952fba98c50bf0d91ecacca0270cf2cec621625bfe354be",
+          "path": "site/src/content/docs/handbook/getting-started.md"
+        },
+        {
+          "hash": "9b910eb88526c68f4bc77ed52c9b38752f357ac13584026fcc07c2621332f911",
+          "path": "site/src/content/docs/handbook/hardware-catalog.md"
+        },
+        {
+          "hash": "07f9dade14641c1a4d8c2594ae9ca4bb24705a912a106463195f75ea0523a34d",
+          "path": "site/src/content/docs/handbook/index.md"
+        },
+        {
+          "hash": "3767e765bdfcbf9597cf7f3b0ca2f8b3eb3c6b66f7d629b22bf43816ffe7451f",
+          "path": "site/src/content/docs/handbook/ollama-transport.md"
+        },
+        {
+          "hash": "2781c017948bcc91f741cad3e9344dc4133c04fe75d6b0e116763145cf0a4b05",
+          "path": "site/src/content/docs/handbook/reference.md"
+        },
+        {
+          "hash": "8d5d0808b96a6d5869bd30372a5751123e347976d82cc7c5b4704ab757f1571b",
+          "path": "site/src/content/docs/handbook/security.md"
+        },
+        {
+          "hash": "dcea52d281b7a39e6d65d31101f73133ba77dc6c51fb7402dee72130e81b842a",
+          "path": "site/src/content/docs/handbook/sharding.md"
+        },
+        {
+          "hash": "4fb84a646c4d833c33f4058e1ed1775849e855c65e5adb7e45d2a633674bd603",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "site/src/styles/global.css",
+            "site/src/site-config.ts"
+          ],
+          "importsFiles": [
+            "site/src/site-config.ts",
+            "site/src/styles/global.css"
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
+          "path": "site/src/pages/index.astro"
+        },
+        {
+          "constantOnly": true,
+          "hash": "898cb58e095cffb9bffa1d11556d0043b6e64fec40b1b24494cbf70a38a5ef39",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
+          "path": "site/src/site-config.ts"
+        },
+        {
+          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
+          "path": "site/src/styles/global.css"
+        },
+        {
+          "hash": "cdb0845dea4e7835ceb5c750caa9358e03cb03132cd85c17931a9fb96299b94f",
+          "path": "site/src/styles/starlight-custom.css"
+        },
+        {
+          "hash": "b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9",
+          "path": "site/tsconfig.json"
+        }
+      ],
+      "globs": [
+        "site/**"
+      ],
+      "importConfidence": "full",
+      "name": "site",
+      "origin": "authored",
+      "role": "docs",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
       "dynamicSpawns": 2,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
@@ -189,6 +522,7 @@
           "entry": "isValidCard",
           "entryRule": 4,
           "exports": [
+            "assertSafePath",
             "buildNewSessionArgs",
             "computeSafeWorkerCap",
             "isValidCard",
@@ -207,9 +541,19 @@
               "in": "validateModelName",
               "kind": "throw",
               "line": 184
+            },
+            {
+              "in": "validateModelName",
+              "kind": "throw",
+              "line": 191
+            },
+            {
+              "in": "assertSafePath",
+              "kind": "throw",
+              "line": 208
             }
           ],
-          "hash": "c0fe272bd1c5e819fe6ea055948cab8a16c9746cc365bbd266b2dc040a235c44",
+          "hash": "73d0bb384f9b87588808cd0baedfe3683bc02d6f1d5631fbe7299abf8e6baa1a",
           "importsFiles": [
             "src/secrets.ts",
             "src/types.ts"
@@ -263,20 +607,20 @@
             {
               "in": "killChild",
               "kind": "catch",
-              "line": 52
+              "line": 56
             },
             {
               "in": "createDefaultColabExecutor",
               "kind": "throw",
-              "line": 139
+              "line": 163
             },
             {
               "in": "createDefaultColabExecutor",
               "kind": "throw",
-              "line": 164
+              "line": 188
             }
           ],
-          "hash": "00b2a395e60db4eed90e337e9f6d3db67779bbb58de9c68d4ab8c2de5cf2c77b",
+          "hash": "424472de89df267a52a69ee5731ce2cec539aad9a7ddaf63f13df9e0e1433912",
           "importsFiles": [
             "src/secrets.ts",
             "src/types.ts"
@@ -287,6 +631,7 @@
           "entry": "runCli",
           "entryRule": 1,
           "exports": [
+            "isDirectMainModule",
             "runCli"
           ],
           "failurePaths": [
@@ -298,40 +643,70 @@
             {
               "in": "getNumberFlag",
               "kind": "throw",
-              "line": 95
+              "line": 99
+            },
+            {
+              "in": "getNumberFlag",
+              "kind": "throw",
+              "line": 102
+            },
+            {
+              "in": "getNumberFlag",
+              "kind": "throw",
+              "line": 105
+            },
+            {
+              "in": "writeSecureOutputFile",
+              "kind": "catch",
+              "line": 116
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 263
+              "line": 197
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 275
+              "line": 290
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 283
+              "line": 302
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 297
+              "line": 310
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 313
+              "line": 324
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 329
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 349
             },
             {
               "in": "runCli",
               "kind": "catch",
-              "line": 400
+              "line": 435
+            },
+            {
+              "in": "isDirectMainModule",
+              "kind": "catch",
+              "line": 468
             }
           ],
-          "hash": "140003c24266912a4b5654d4f8fd101839a4ff8e1ec11e0620b4d866c82aa646",
+          "hash": "4d6c154d0761a58bd02b02bdea08e853fc56a60451d2862a22fab58698dccb5b",
           "importsFiles": [
             "src/cards.ts",
             "src/ollama.ts",
@@ -346,19 +721,19 @@
               "calls": [
                 {
                   "branch": "getBoolFlag(parsed.flags, 'version')",
-                  "line": 148,
+                  "line": 170,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "getBoolFlag(parsed.flags, 'help') || !parsed.command",
-                  "line": 152,
+                  "line": 174,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'cards'",
-                  "line": 158,
+                  "line": 180,
                   "name": "COLAB_CARDS",
                   "passed": true,
                   "target": {
@@ -367,7 +742,7 @@
                 },
                 {
                   "branch": "parsed.command === 'cards'",
-                  "line": 160,
+                  "line": 182,
                   "name": "stdout",
                   "target": null
                 },
@@ -382,7 +757,7 @@
                       "via": "isValidCard"
                     }
                   ],
-                  "line": 172,
+                  "line": 194,
                   "name": "parseCardChain",
                   "target": {
                     "file": "src/cards.ts"
@@ -390,7 +765,7 @@
                 },
                 {
                   "branch": "parsed.command === 'usage'",
-                  "line": 194,
+                  "line": 221,
                   "name": "readUsage",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -399,13 +774,13 @@
                 },
                 {
                   "branch": "parsed.command === 'usage'",
-                  "line": 196,
+                  "line": 223,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 206,
+                  "line": 233,
                   "name": "readUsage",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -414,7 +789,7 @@
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 206,
+                  "line": 233,
                   "name": "listSessions",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -423,13 +798,13 @@
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 215,
+                  "line": 242,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 231,
+                  "line": 258,
                   "name": "probe",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -438,7 +813,7 @@
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 231,
+                  "line": 258,
                   "name": "DEFAULT_COLAB_OLLAMA_MODEL",
                   "passed": true,
                   "target": {
@@ -447,13 +822,13 @@
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 233,
+                  "line": 260,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'stop'",
-                  "line": 243,
+                  "line": 270,
                   "name": "stopSession",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -462,12 +837,12 @@
                 },
                 {
                   "branch": "parsed.command === 'stop'",
-                  "line": 245,
+                  "line": 272,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 270,
+                  "line": 297,
                   "name": "chat",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -475,12 +850,12 @@
                   }
                 },
                 {
-                  "line": 271,
+                  "line": 298,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 278,
+                  "line": 305,
                   "name": "generate",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -488,12 +863,12 @@
                   }
                 },
                 {
-                  "line": 279,
+                  "line": 306,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 285,
+                  "line": 312,
                   "name": "embed",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -501,12 +876,12 @@
                   }
                 },
                 {
-                  "line": 286,
+                  "line": 313,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 290,
+                  "line": 317,
                   "name": "stopAllOwned",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -514,19 +889,19 @@
                   }
                 },
                 {
-                  "branch": "mode === 'python'",
-                  "line": 323,
-                  "name": "runShardedPythonBatch",
+                  "branch": "parsed.command === 'shard'",
+                  "line": 326,
+                  "name": "assertSafePath",
                   "target": {
-                    "file": "src/shard-pool.ts"
+                    "file": "src/cards.ts"
                   }
                 },
                 {
                   "branch": "mode === 'python'",
-                  "line": 335,
-                  "name": "scrubColabSecrets",
+                  "line": 351,
+                  "name": "assertSafePath",
                   "target": {
-                    "file": "src/secrets.ts"
+                    "file": "src/cards.ts"
                   }
                 }
               ],
@@ -539,7 +914,7 @@
           ]
         },
         {
-          "hash": "afb7868fd8697fb7ba2a18c0bd6cd6a67aca4cd5fe84abd81176e53fec6493ed",
+          "hash": "26d2ab17504d397942ef5631d19b2a79700ffd45c3e59c5f21d180b61215eb48",
           "importOrder": [
             "src/cards.ts",
             "src/cli-transport.ts",
@@ -624,29 +999,29 @@
         {
           "failurePaths": [
             {
-              "in": "assertSafeTransferPath",
+              "in": "assertWithinBudget",
               "kind": "throw",
-              "line": 46
+              "line": 122
             },
             {
               "in": "assertWithinBudget",
               "kind": "throw",
-              "line": 133
-            },
-            {
-              "in": "assertWithinBudget",
-              "kind": "throw",
-              "line": 143
+              "line": 132
             },
             {
               "in": "readUsage",
               "kind": "throw",
-              "line": 156
+              "line": 145
             },
             {
               "in": "listSessions",
               "kind": "throw",
-              "line": 174
+              "line": 163
+            },
+            {
+              "in": "preflightBeforeProvision",
+              "kind": "throw",
+              "line": 184
             },
             {
               "in": "preflightBeforeProvision",
@@ -654,39 +1029,44 @@
               "line": 195
             },
             {
-              "in": "preflightBeforeProvision",
-              "kind": "throw",
-              "line": 206
-            },
-            {
               "in": "ensureSession",
               "kind": "throw",
-              "line": 251
+              "line": 240
             },
             {
               "in": "provisionOwnedSession",
               "kind": "throw",
-              "line": 295
+              "line": 284
             },
             {
               "in": "provisionOwnedSession",
               "kind": "throw",
-              "line": 305
+              "line": 294
             },
             {
               "in": "provisionOwnedSession",
               "kind": "throw",
-              "line": 319
+              "line": 308
             },
             {
               "in": "execPython",
               "kind": "throw",
-              "line": 345
+              "line": 334
             },
             {
               "in": "execPythonJson",
               "kind": "throw",
-              "line": 385
+              "line": 374
+            },
+            {
+              "in": "execPythonJson",
+              "kind": "throw",
+              "line": 384
+            },
+            {
+              "in": "execPythonJson",
+              "kind": "catch",
+              "line": 394
             },
             {
               "in": "execPythonJson",
@@ -694,32 +1074,22 @@
               "line": 395
             },
             {
-              "in": "execPythonJson",
-              "kind": "catch",
-              "line": 405
-            },
-            {
-              "in": "execPythonJson",
-              "kind": "throw",
-              "line": 406
-            },
-            {
               "in": "uploadFile",
               "kind": "throw",
-              "line": 472
+              "line": 461
             },
             {
               "in": "downloadFile",
               "kind": "throw",
-              "line": 498
+              "line": 487
             },
             {
               "in": "stopSession",
               "kind": "catch",
-              "line": 533
+              "line": 522
             }
           ],
-          "hash": "e905119bfa2564df3881a6b3fb10f588d50b3f230bca1f4ef48af121eee5b3e2",
+          "hash": "b67b7dca704b0bdb83d7b9ff531be12d8f781ad95f40414ba805375e6d681921",
           "importsFiles": [
             "src/cards.ts",
             "src/cli-transport.ts",
@@ -731,7 +1101,7 @@
             {
               "calls": [
                 {
-                  "line": 58,
+                  "line": 47,
                   "name": "isValidCard",
                   "target": {
                     "file": "src/cards.ts"
@@ -753,36 +1123,46 @@
           "failurePaths": [
             {
               "in": "loadResumedOutcomes",
+              "kind": "throw",
+              "line": 44
+            },
+            {
+              "in": "loadResumedOutcomes",
               "kind": "catch",
-              "line": 49
+              "line": 60
+            },
+            {
+              "in": "appendCheckpointRecord",
+              "kind": "catch",
+              "line": 73
             },
             {
               "in": "run",
               "kind": "catch",
-              "line": 178
+              "line": 198
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 202
+              "line": 222
             },
             {
               "in": "runWorkerLoop",
               "kind": "catch",
-              "line": 257
+              "line": 277
             },
             {
               "in": "runWorkerLoop",
               "kind": "throw",
-              "line": 266
+              "line": 286
             },
             {
               "in": "runWorkerLoop",
               "kind": "catch",
-              "line": 292
+              "line": 312
             }
           ],
-          "hash": "f28c1101f1d8bcf370fc87c6f5c379274ea834f24922ffa127acf18eaa660221",
+          "hash": "871bc75cca05a9a0c90c0754381a13db7e2428abf34b6806185f5c71dfc1e52a",
           "importsFiles": [
             "src/cards.ts",
             "src/ollama.ts",
@@ -790,27 +1170,10 @@
             "src/session-manager.ts",
             "src/types.ts"
           ],
-          "path": "src/shard-pool.ts",
-          "sequences": [
-            {
-              "calls": [
-                {
-                  "line": 58,
-                  "name": "scrubColabSecrets",
-                  "target": {
-                    "file": "src/secrets.ts"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "appendCheckpointRecord"
-            }
-          ]
+          "path": "src/shard-pool.ts"
         },
         {
-          "hash": "8d3a880e04431324a82eb972f11ff70c3a621064fe6936e7ccb5f80453790aae",
+          "hash": "ced7924c47bd17ce43722bb0807385c1f6fdcf32a8e321fc1b99936664d409f4",
           "importsFiles": [
             "src/ollama.ts",
             "src/session-manager.ts"
@@ -826,15 +1189,15 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 7,
+          "reads": 8,
           "where": [
             "caller"
           ],
-          "writes": 4
+          "writes": 5
         }
       ],
-      "outsideReads": 7,
-      "outsideWrites": 4,
+      "outsideReads": 8,
+      "outsideWrites": 5,
       "role": "code",
       "testRunners": [
         "vitest"
@@ -851,7 +1214,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "6527a985c3cac4665cd0502a5d183b5c60164e8408c0820b173e1439e436f7d4",
+          "hash": "55352e42aabca4b2f3083ebe65538a427c4dbaaaa1d81c3899182ec9c973af7a",
           "importNames": [
             {
               "form": "import",
@@ -885,11 +1248,11 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "2f01c44acf705a89d3882bc67a7c7aa35b873ff47f014b7397bb428ca174a777",
+          "hash": "2d920fa1dbe31bf377418963e5ae895eeccfe866495ed6bd2ae46cc33834abbc",
           "importNames": [
             {
               "form": "import",
-              "line": 6,
+              "line": 8,
               "names": [
                 {
                   "name": "afterEach"
@@ -919,6 +1282,9 @@
             }
           ],
           "path": "tests/cli.test.ts",
+          "spawns": [
+            "src/cli.ts"
+          ],
           "testFramework": "vitest"
         },
         {
@@ -1006,7 +1372,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "3c9350685d674c474cda2dc6536a7cecb00a5fc1958b9d5d0f8217d6c56a39d2",
+          "hash": "fee1bc5f4906ca6f242c394aebceca08e25fca2eac8199c25e0e8beb508be6e8",
           "importNames": [
             {
               "form": "import",
@@ -1043,7 +1409,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "a0687bb73376b200a83a51f2a4d2742bc10e9335f010e0d81e2db03645a8dbef",
+          "hash": "0e0fb311da1399497c17f842c89268d547d83823b15288f7dbf660d4fb9a2c4f",
           "importNames": [
             {
               "form": "import",
@@ -1075,6 +1441,37 @@
           ],
           "path": "tests/transport.test.ts",
           "testFramework": "vitest"
+        },
+        {
+          "hash": "948d3073a277cc10c47e7cefc884d4fd30dbfd06da2a78b218b04e79c62a0bed",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/version-alignment.test.ts",
+          "testFramework": "vitest"
         }
       ],
       "globs": [
@@ -1099,9 +1496,9 @@
           "dir": "",
           "job": "verify",
           "programs": [
-            "npm"
+            "npx"
           ],
-          "step": "2"
+          "step": "Atlas boundary check"
         },
         {
           "dir": "",
@@ -1123,9 +1520,67 @@
           "dir": "",
           "job": "verify",
           "programs": [
-            "node"
+            "npm"
           ],
           "step": "5"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npx"
+          ],
+          "step": "6"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "7"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "8"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "chmod",
+            "ln",
+            "node"
+          ],
+          "step": "Real CLI & POSIX symlink smoke check"
+        },
+        {
+          "dir": "",
+          "job": "security-and-site",
+          "programs": [
+            "npm"
+          ],
+          "step": "2"
+        },
+        {
+          "dir": "",
+          "job": "security-and-site",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit (root)"
+        },
+        {
+          "dir": "site",
+          "job": "security-and-site",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit & Starlight build (site)"
         }
       ],
       "elsewhere": [],
@@ -1163,6 +1618,51 @@
               "version": "${{ matrix.node }}"
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "codecov",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "security-and-site",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
         }
       ],
       "landings": [],
@@ -1174,10 +1674,21 @@
       ],
       "name": "CI",
       "permissions": [
-        "contents:read"
+        "contents:read",
+        "id-token:write"
       ],
       "pushes": false,
       "reach": [
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        },
         {
           "boundary": "src",
           "depth": 0,
@@ -1186,11 +1697,31 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 6
+          "files": 7
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "job": "verify",
+          "path": "scripts/check-pack.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "security-and-site",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "security-and-site",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        },
         {
           "built": true,
           "directory": true,
@@ -1214,7 +1745,7 @@
           "via": "eslint eslint.config.js"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 6,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1231,14 +1762,11 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 6,
+          "files": 7,
           "job": "verify",
+          "junit": true,
           "runner": "vitest",
-          "step": "4",
-          "through": [
-            "npm run verify",
-            "npm run test:coverage"
-          ]
+          "step": "6"
         }
       ],
       "triggers": [
@@ -1253,11 +1781,18 @@
             "main"
           ],
           "event": "push"
+        },
+        {
+          "event": "workflow_dispatch"
         }
       ],
       "uses": [
         "actions/checkout",
-        "actions/setup-node"
+        "actions/download-artifact",
+        "actions/setup-node",
+        "actions/upload-artifact",
+        "codecov/codecov-action",
+        "trufflesecurity/trufflehog"
       ],
       "usesWorkflowToken": false
     },
@@ -1524,24 +2059,167 @@
       "checksCount": 0,
       "commands": [
         {
-          "dir": "",
-          "job": "publish",
+          "dir": "site",
+          "job": "build",
           "programs": [
             "npm"
           ],
-          "step": "2"
+          "step": "Install & audit site dependencies"
         },
         {
-          "dir": "",
-          "job": "publish",
+          "dir": "site",
+          "job": "build",
           "programs": [
             "npm"
           ],
-          "step": "3"
+          "step": "Build landing page & Starlight handbook"
+        }
+      ],
+      "elsewhere": [],
+      "file": ".github/workflows/pages.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "build",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "environment": {
+            "name": "github-pages"
+          },
+          "name": "deploy",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "Deploy site to GitHub Pages",
+      "permissions": [
+        "contents:read",
+        "id-token:write",
+        "pages:write"
+      ],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "job": "build",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "build",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        }
+      ],
+      "runsCount": 2,
+      "secrets": [],
+      "sends": {
+        "deploysPages": true,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "push",
+          "paths": [
+            ".github/workflows/pages.yml",
+            "site/**"
+          ]
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/deploy-pages",
+        "actions/setup-node",
+        "actions/upload-pages-artifact"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "echo"
+          ],
+          "step": "Resolve release tag"
         },
         {
           "dir": "",
-          "job": "publish",
+          "job": "verify",
+          "programs": [
+            "echo",
+            "node"
+          ],
+          "step": "Verify tag matches package.json & CHANGELOG.md"
+        },
+        {
+          "dir": "",
+          "job": "verify",
           "programs": [
             "npm"
           ],
@@ -1549,47 +2227,172 @@
         },
         {
           "dir": "",
-          "job": "publish",
-          "programs": [
-            "2",
-            "echo",
-            "node"
-          ],
-          "step": "Verify tag matches package.json version"
-        },
-        {
-          "dir": "",
-          "job": "publish",
-          "programs": [
-            "echo",
-            "npm",
-            "sha256sum"
-          ],
-          "step": "Pack tarball, generate CycloneDX SBOM & SHA256SUMS"
-        },
-        {
-          "dir": "",
-          "job": "publish",
+          "job": "verify",
           "programs": [
             "npm"
           ],
-          "step": "Publish to npm via OIDC Trusted Publishing"
+          "step": "5"
         },
         {
           "dir": "",
-          "job": "publish",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "6"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "npm"
+          ],
+          "step": "2"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "npm"
+          ],
+          "step": "3"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cat",
+            "mkdir",
+            "npm",
+            "popd",
+            "pushd",
+            "sha256sum"
+          ],
+          "step": "Pack release tarball, CycloneDX SBOM & SHA256SUMS"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cosign",
+            "ls"
+          ],
+          "step": "Keyless Cosign sign release artifacts (.sigstore.json)"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "1",
+            "echo",
+            "gh",
+            "mktemp",
+            "node",
+            "rm"
+          ],
+          "step": "Extract CHANGELOG release notes and create draft GitHub Release"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "echo",
+            "node",
+            "npm"
+          ],
+          "step": "Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "npm"
+          ],
+          "step": "3"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "npm"
+          ],
+          "step": "4"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "echo",
+            "node",
+            "npm"
+          ],
+          "step": "Publish to npm with provenance (OIDC trusted publisher)"
+        },
+        {
+          "dir": "",
+          "job": "publish-release",
           "programs": [
             "gh"
           ],
-          "step": "Create atomic Immutable GitHub Release"
+          "step": "Publish draft GitHub Release"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
+      "gated": [
+        {
+          "jobs": [
+            "publish-npm",
+            "publish-release",
+            "stage-draft"
+          ],
+          "pushes": false,
+          "sends": [
+            "publishesTo:npm",
+            "packages:{\"dir\":\"\",\"name\":\"@mcptoolshop/colab-compute\",\"registry\":\"npm\"}",
+            "releases"
+          ],
+          "stages": [],
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
-          "name": "publish",
+          "name": "verify",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "stage-draft",
           "runsOn": [
             {
               "labels": [
@@ -1615,27 +2418,98 @@
               "version": "24"
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-npm",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
+                }
+              ],
+              "step": "Setup Node (bundled npm >= 11.5 for OIDC)",
+              "uses": "actions/setup-node",
+              "version": "24"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
         }
       ],
       "landings": [],
       "mentions": [
         {
-          "job": "publish",
+          "job": "stage-draft",
+          "path": "CHANGELOG.md"
+        },
+        {
+          "job": "verify",
+          "path": "CHANGELOG.md"
+        },
+        {
+          "job": "publish-npm",
           "path": "package.json"
         },
         {
-          "job": "publish",
+          "job": "verify",
+          "path": "package.json"
+        },
+        {
+          "job": "publish-npm",
+          "path": "tsconfig.build.json"
+        },
+        {
+          "job": "stage-draft",
+          "path": "tsconfig.build.json"
+        },
+        {
+          "job": "verify",
           "path": "tsconfig.build.json"
         }
       ],
       "name": "Release",
       "permissions": [
         "attestations:write",
+        "contents:read",
         "contents:write",
         "id-token:write"
       ],
       "pushes": false,
       "reach": [
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
+        },
         {
           "boundary": "src",
           "depth": 0,
@@ -1644,15 +2518,48 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 6
+          "files": 7
         }
       ],
       "readers": [],
       "runs": [
         {
+          "job": "verify",
+          "path": "scripts/check-pack.mjs",
+          "runKind": "executes"
+        },
+        {
           "built": true,
           "directory": true,
-          "job": "publish",
+          "job": "publish-npm",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "tsc tsconfig.build.json",
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        },
+        {
+          "built": true,
+          "directory": true,
+          "job": "stage-draft",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "tsc tsconfig.build.json",
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        },
+        {
+          "built": true,
+          "directory": true,
+          "job": "verify",
           "matched": true,
           "path": "src/",
           "runKind": "executes",
@@ -1660,20 +2567,20 @@
         },
         {
           "directory": true,
-          "job": "publish",
+          "job": "verify",
           "matched": true,
           "path": "tests/",
           "runKind": "executes",
           "via": "eslint eslint.config.js"
         }
       ],
-      "runsCount": 2,
+      "runsCount": 3,
       "secrets": [
         "GITHUB_TOKEN"
       ],
       "sends": {
         "assets": [
-          "file:SHA256SUMS.txt",
+          "file:dist-tarballs/*",
           "files"
         ],
         "deploysPages": false,
@@ -1681,27 +2588,19 @@
         "opensIssues": false,
         "opensIssuesOnFailure": false,
         "opensPullRequests": false,
-        "packages": [
-          {
-            "chosenBy": "tag",
-            "registry": "npm"
-          }
-        ],
-        "publishes": true,
-        "publishesTo": [
-          "npm"
-        ],
-        "releases": true
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
       },
       "stages": [],
       "tests": [
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 6,
-          "job": "publish",
+          "files": 7,
+          "job": "verify",
           "runner": "vitest",
-          "step": "4",
+          "step": "6",
           "through": [
             "npm run verify",
             "npm run test:coverage"
@@ -1714,12 +2613,16 @@
           "tags": [
             "v*"
           ]
+        },
+        {
+          "event": "workflow_dispatch"
         }
       ],
       "uses": [
         "actions/attest-build-provenance",
         "actions/checkout",
-        "actions/setup-node"
+        "actions/setup-node",
+        "sigstore/cosign-installer"
       ],
       "usesWorkflowToken": true
     },
@@ -1751,7 +2654,6 @@
       "name": "OpenSSF Scorecard",
       "permissions": [
         "actions:read",
-        "all:read",
         "contents:read",
         "id-token:write",
         "security-events:write"
@@ -1835,7 +2737,6 @@
       },
       "stages": [],
       "triggers": [],
-      "unpublished": true,
       "uses": [],
       "usesWorkflowToken": false
     },
@@ -1892,8 +2793,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "b8ec458da403cc471f8dea3f1f0bb5d7067923cb",
-    "tracked": 35
+    "commit": "2c1de6768e52bf02f3e26672f5b55cb16e23d064",
+    "tracked": 58
   },
   "landings": [
     {
@@ -1903,12 +2804,116 @@
           "confidence": "config"
         },
         {
-          "by": "src/cli.ts",
+          "by": "scripts/check-pack.mjs",
+          "call": "literal",
+          "confidence": "ast"
+        },
+        {
+          "by": "tests/version-alignment.test.ts",
           "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "CHANGELOG.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "scripts/check-pack.mjs",
+          "call": "literal",
           "confidence": "ast"
         }
       ],
+      "target": "LICENSE",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "scripts/check-pack.mjs",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "README.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "scripts/check-pack.mjs",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "SECURITY.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/version-alignment.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "package-lock.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
+        {
+          "by": "scripts/check-pack.mjs",
+          "call": "literal",
+          "confidence": "ast"
+        },
+        {
+          "by": "site/src/site-config.ts",
+          "call": "import",
+          "confidence": "ast"
+        },
+        {
+          "by": "src/cli.ts",
+          "call": "readFileSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "tests/version-alignment.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
       "target": "package.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "site/astro.config.mjs",
+          "call": "content-collection",
+          "confidence": "ast"
+        }
+      ],
+      "target": "site/src/content/docs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "site/astro.config.mjs",
+          "call": "autogenerate",
+          "confidence": "ast"
+        }
+      ],
+      "target": "site/src/content/docs/handbook",
       "writers": []
     },
     {
@@ -1954,7 +2959,15 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.1.0"
+      "version": "0.2.0"
+    },
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door CI, job security-and-site, step Dependency audit & Starlight build (site): npm ci in site",
+      "version": "0.0.1"
     }
   ],
   "overlaps": [],
@@ -2038,12 +3051,74 @@
       "range": "^4.1.12",
       "version": "4.1.12",
       "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.0",
+      "version": "0.42.11",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.2",
+      "version": "2.2.2",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.5",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.3.1",
+      "version": "7.5.1",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.5",
+      "versionFrom": "site/package-lock.json"
     }
   ],
   "packageFacts": 1,
-  "packagesPublished": [],
+  "packagesPublished": [
+    {
+      "doors": [
+        "Release"
+      ],
+      "how": "named by the publish",
+      "manifest": "package.json",
+      "name": "@mcptoolshop/colab-compute",
+      "purl": "pkg:npm/%40mcptoolshop/colab-compute",
+      "repository": "https://github.com/mcp-tool-shop-org/colab-compute",
+      "version": "0.2.0"
+    }
+  ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 6,
+  "testFiles": 7,
   "unassigned": []
 }

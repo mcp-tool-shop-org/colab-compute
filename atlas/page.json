@@ -1,7 +1,9 @@
 {
   "authored": [
     ".github/",
-    "root"
+    "root",
+    "scripts/",
+    "site/"
   ],
   "breaks": [
     {
@@ -21,19 +23,157 @@
       "kind": "part",
       "name": "tests",
       "partLabel": "tests"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "scripts",
+      "partLabel": "scripts"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "site",
+      "partLabel": "site"
     }
   ],
   "changes": {
-    "first": true
+    "fileCounts": {
+      "added": 23,
+      "assigned": 0,
+      "changed": 25,
+      "moved": 0,
+      "parts": 6,
+      "removed": 0,
+      "unassigned": 0
+    },
+    "items": [
+      {
+        "kind": "door",
+        "sentence": "CI now also starts by hand.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs scripts/check-pack.mjs, site/astro.config.mjs and site/src/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "scripts/check-pack.mjs",
+          "site/astro.config.mjs",
+          "site/src/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Deploy site to GitHub Pages (.github/workflows/pages.yml) is a new door. It starts on a push to main touching 2 paths; or by hand. It runs site/astro.config.mjs and site/src/.",
+        "subjects": [
+          ".github/workflows/pages.yml",
+          "site/astro.config.mjs",
+          "site/src/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 2 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": "CHANGELOG.md is now read by .github/workflows/release.yml, scripts/check-pack.mjs and tests/version-alignment.test.ts.",
+        "subjects": [
+          "CHANGELOG.md",
+          ".github/workflows/release.yml",
+          "scripts/check-pack.mjs",
+          "tests/version-alignment.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "LICENSE is now read by scripts/check-pack.mjs.",
+        "subjects": [
+          "LICENSE",
+          "scripts/check-pack.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "README.md is now read by scripts/check-pack.mjs.",
+        "subjects": [
+          "README.md",
+          "scripts/check-pack.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 5 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/cli.ts, `runCli` gained a step, `assertSafePath`, before `assertSafePath`.",
+        "subjects": [
+          "src/cli.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/cli.ts, `runCli` gained a step, `assertSafePath`, after `assertSafePath`.",
+        "subjects": [
+          "src/cli.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/cli.ts, `runCli` lost a step, `runShardedPythonBatch`.",
+        "subjects": [
+          "src/cli.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "And 1 more change to the order of work.",
+        "subjects": []
+      },
+      {
+        "kind": "part",
+        "sentence": "scripts is a new part, drawn from `scripts/**`.",
+        "subjects": [
+          "scripts"
+        ]
+      },
+      {
+        "kind": "part",
+        "sentence": "site is a new part, drawn from `site/**`.",
+        "subjects": [
+          "site"
+        ]
+      },
+      {
+        "kind": "counts",
+        "sentence": "23 files added and 25 changed content, across 6 parts.",
+        "subjects": []
+      }
+    ],
+    "since": {
+      "commit": "b8ec458da403cc471f8dea3f1f0bb5d7067923cb",
+      "generatedAt": "2026-12-11T12:35:16.852Z"
+    },
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "b8ec458da403cc471f8dea3f1f0bb5d7067923cb",
+  "commit": "2c1de6768e52bf02f3e26672f5b55cb16e23d064",
   "defaultBranch": "main",
-  "derived": "4 parts, mostly TypeScript (16 files) and JavaScript (1). Work enters through 8 doors; CI, Release and Fuzz each reach 2 parts, and CI is followed because a pull request goes through it. It publishes a package to npm, chosen by the tag. People run colab-compute.",
+  "derived": "6 parts, mostly TypeScript (19 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
   "doors": [
     {
       "builds": [
@@ -49,6 +189,16 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 9
@@ -56,20 +206,27 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 6
+          "files": 7
         }
       ],
       "runs": [
+        "scripts/check-pack.mjs",
         "src/cli.ts",
+        "site/astro.config.mjs",
+        "site/src/",
         "tests/"
       ],
-      "runsCount": 2,
-      "runsMore": 0,
-      "sends": [],
+      "runsCount": 5,
+      "runsMore": 9,
+      "sends": [
+        "uploads coverage to Codecov",
+        "scans for secrets with TruffleHog"
+      ],
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main"
+        "on a push to main",
+        "or by hand"
       ]
     },
     {
@@ -86,6 +243,11 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 9
@@ -93,22 +255,23 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 6
+          "files": 7
         }
       ],
       "runs": [
+        "scripts/check-pack.mjs",
         "tests/"
       ],
-      "runsCount": 1,
+      "runsCount": 2,
       "runsMore": 0,
       "sends": [
-        "publishes a package to npm, chosen by the tag",
-        "creates a GitHub release",
-        "uploads SHA256SUMS.txt and files named at run time to the release"
+        "uploads dist-tarballs/* and files named at run time to the release",
+        "publishes to npm and creates a GitHub release (on a run by hand, only with dry_run false)"
       ],
       "stages": [],
       "triggers": [
-        "when a tag matching `v*` is pushed"
+        "when a tag matching `v*` is pushed",
+        "or by hand"
       ]
     },
     {
@@ -141,6 +304,37 @@
       "stages": [],
       "triggers": [
         "on a schedule (`23 7 * * 2`), Tuesday at 07:23 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/pages.yml",
+      "id": ".github/workflows/pages.yml",
+      "landings": [],
+      "name": "Deploy site to GitHub Pages",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        }
+      ],
+      "runs": [
+        "site/astro.config.mjs",
+        "site/src/"
+      ],
+      "runsCount": 2,
+      "runsMore": 0,
+      "sends": [
+        "deploys the site"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a push to main touching 2 paths",
         "or by hand"
       ]
     },
@@ -235,8 +429,7 @@
       "runsMore": 0,
       "sends": [],
       "stages": [],
-      "triggers": [],
-      "unpublished": true
+      "triggers": []
     },
     {
       "checks": [],
@@ -277,22 +470,24 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-11T12:35:16.852Z",
+  "generatedAt": "2026-12-12T23:53:51.922Z",
   "limits": [
-    "4 writes and 7 reads go to a path their caller passes, not to this repository.",
-    "2 commands are built at run time and not followed.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions."
+    "5 writes and 8 reads go to a path their caller passes, not to this repository.",
+    "3 commands are built at run time and not followed.",
+    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
     ".github": ".github",
     "root": "the repository root",
+    "scripts": "scripts",
+    "site": "site",
     "src": "src",
     "tests": "tests"
   },
-  "parts": 4,
+  "parts": 6,
   "readers": [],
-  "repo": "@mcptoolshop/colab-compute",
+  "repo": "mcp-tool-shop-org/colab-compute",
   "sequences": [
     {
       "alternatives": [
@@ -354,16 +549,21 @@
         {
           "steps": [
             {
-              "name": "runShardedPythonBatch",
+              "name": "assertSafePath",
               "part": "src",
               "partLabel": "src",
-              "phrase": "`runShardedPythonBatch`"
-            },
+              "phrase": "`assertSafePath`"
+            }
+          ],
+          "when": "parsed.command === 'shard'"
+        },
+        {
+          "steps": [
             {
-              "name": "scrubColabSecrets",
+              "name": "assertSafePath",
               "part": "src",
               "partLabel": "src",
-              "phrase": "`scrubColabSecrets`"
+              "phrase": "`assertSafePath`"
             }
           ],
           "when": "mode === 'python'"
@@ -402,8 +602,7 @@
   "startBeside": [
     {
       "files": [
-        "src/session-manager.ts",
-        "src/shard-pool.ts"
+        "src/session-manager.ts"
       ],
       "from": "src/cli.ts"
     }
@@ -420,7 +619,7 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 6,
+  "testFiles": 7,
   "testedBy": {
     "src": 6
   },

@@ -69,6 +69,7 @@ export interface ColabExecResult {
 export interface ColabExecOptions {
   stdin?: string;
   timeoutMs?: number;
+  maxBufferBytes?: number;
   signal?: AbortSignal;
 }
 

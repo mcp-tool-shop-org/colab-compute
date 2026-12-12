@@ -5,10 +5,10 @@
  * Shipped `colab-compute` CLI binary — doctor, usage, cards, probe, chat, generate, embed, shard, stop.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COLAB_CARDS, parseCardChain } from './cards.js';
+import { COLAB_CARDS, assertSafePath, parseCardChain } from './cards.js';
 import { ColabOllamaClient, DEFAULT_COLAB_OLLAMA_MODEL } from './ollama.js';
 import { ColabComputeError, scrubColabSecrets } from './secrets.js';
 import { ColabSessionManager } from './session-manager.js';
@@ -59,7 +59,7 @@ function parseArgv(argv: readonly string[]): ParsedArgs {
       } else {
         const key = arg.slice(2);
         const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith('-')) {
+        if (next !== undefined && (!next.startsWith('-') || /^-(?:\d|\.\d)/.test(next))) {
           flags.set(key, next);
           i += 1;
         } else {
@@ -87,14 +87,36 @@ function getStringFlag(flags: Map<string, string | boolean>, name: string): stri
   return typeof val === 'string' ? val : undefined;
 }
 
-function getNumberFlag(flags: Map<string, string | boolean>, name: string): number | undefined {
+function getNumberFlag(
+  flags: Map<string, string | boolean>,
+  name: string,
+  opts: { min?: number; minExclusive?: number } = {},
+): number | undefined {
   const raw = getStringFlag(flags, name);
   if (raw === undefined) return undefined;
   const n = Number.parseFloat(raw);
   if (!Number.isFinite(n)) {
     throw new ColabComputeError('INVALID_INPUT', `Flag --${name} must be a finite number (got "${raw}").`);
   }
+  if (opts.min !== undefined && n < opts.min) {
+    throw new ColabComputeError('INVALID_INPUT', `Flag --${name} must be >= ${opts.min} (got "${raw}").`);
+  }
+  if (opts.minExclusive !== undefined && n <= opts.minExclusive) {
+    throw new ColabComputeError('INVALID_INPUT', `Flag --${name} must be > ${opts.minExclusive} (got "${raw}").`);
+  }
   return n;
+}
+
+function writeSecureOutputFile(filePath: string, content: string): void {
+  mkdirSync(dirname(filePath), { recursive: true, mode: 0o700 });
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
+  writeFileSync(tmpPath, content, { encoding: 'utf8', mode: 0o600 });
+  try {
+    chmodSync(tmpPath, 0o600);
+  } catch {
+    // Ignore non-POSIX chmod differences
+  }
+  renameSync(tmpPath, filePath);
 }
 
 function getBoolFlag(flags: Map<string, string | boolean>, name: string): boolean {
@@ -171,12 +193,17 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
 
     const gpuChain = parseCardChain(getStringFlag(parsed.flags, 'gpu'));
     const shapeRaw = getStringFlag(parsed.flags, 'shape');
-    const shape: CardShape | undefined =
-      shapeRaw === 'standard' || shapeRaw === 'high-mem' ? shapeRaw : undefined;
-    const minBalanceCu = getNumberFlag(parsed.flags, 'min-balance') ?? 1.0;
-    const maxRateCuPerHr = getNumberFlag(parsed.flags, 'max-rate') ?? null;
-    const capCu = getNumberFlag(parsed.flags, 'cap') ?? null;
-    const wallSec = getNumberFlag(parsed.flags, 'wall-s');
+    if (shapeRaw !== undefined && shapeRaw !== 'standard' && shapeRaw !== 'high-mem') {
+      throw new ColabComputeError(
+        'INVALID_INPUT',
+        `Flag --shape must be "standard" or "high-mem" (got "${shapeRaw}").`,
+      );
+    }
+    const shape: CardShape | undefined = shapeRaw;
+    const minBalanceCu = getNumberFlag(parsed.flags, 'min-balance', { min: 0 }) ?? 1.0;
+    const maxRateCuPerHr = getNumberFlag(parsed.flags, 'max-rate', { minExclusive: 0 }) ?? null;
+    const capCu = getNumberFlag(parsed.flags, 'cap', { minExclusive: 0 }) ?? null;
+    const wallSec = getNumberFlag(parsed.flags, 'wall-s', { minExclusive: 0 });
     const wallMs = wallSec !== undefined ? wallSec * 1000 : null;
     const session = getStringFlag(parsed.flags, 'session') ?? 'colab-compute';
     const model = getStringFlag(parsed.flags, 'model') ?? DEFAULT_COLAB_OLLAMA_MODEL;
@@ -292,26 +319,36 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
     }
 
     if (parsed.command === 'shard') {
-      const inputPath = getStringFlag(parsed.flags, 'input');
-      if (!inputPath) {
+      const rawInputPath = getStringFlag(parsed.flags, 'input');
+      if (!rawInputPath) {
         throw new ColabComputeError('INVALID_INPUT', 'shard requires --input <tasks.jsonl>.');
       }
+      const inputPath = assertSafePath(rawInputPath, 'input');
       const mode = getStringFlag(parsed.flags, 'mode') ?? 'generate';
-      const workers = getNumberFlag(parsed.flags, 'workers') ?? 2;
+      if (mode !== 'generate' && mode !== 'chat' && mode !== 'embed' && mode !== 'python') {
+        throw new ColabComputeError(
+          'INVALID_INPUT',
+          `Flag --mode must be generate, chat, embed, or python (got "${mode}").`,
+        );
+      }
+      const workers = getNumberFlag(parsed.flags, 'workers', { minExclusive: 0 }) ?? 2;
       const dryRun = getBoolFlag(parsed.flags, 'dry-run');
       const resume = getBoolFlag(parsed.flags, 'resume');
-      const checkpointPath = getStringFlag(parsed.flags, 'checkpoint');
-      const outPath = getStringFlag(parsed.flags, 'out');
+      const rawCheckpoint = getStringFlag(parsed.flags, 'checkpoint');
+      const checkpointPath = rawCheckpoint !== undefined ? assertSafePath(rawCheckpoint, 'checkpoint') : undefined;
+      const rawOut = getStringFlag(parsed.flags, 'out');
+      const outPath = rawOut !== undefined ? assertSafePath(rawOut, 'output') : undefined;
       const rawLines = readFileSync(inputPath, 'utf8')
         .split(/\r?\n/)
         .map((l) => l.trim())
         .filter((l) => l.length > 0);
 
       if (mode === 'python') {
-        const scriptPath = getStringFlag(parsed.flags, 'script');
-        if (!scriptPath) {
+        const rawScriptPath = getStringFlag(parsed.flags, 'script');
+        if (!rawScriptPath) {
           throw new ColabComputeError('INVALID_INPUT', 'shard --mode python requires --script <worker.py>.');
         }
+        const scriptPath = assertSafePath(rawScriptPath, 'script');
         const pythonBody = readFileSync(scriptPath, 'utf8');
         const items: ShardItem<unknown>[] = rawLines.map((line, idx) => {
           const parsedLine = JSON.parse(line) as { id?: string; payload?: unknown };
@@ -330,10 +367,9 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
           dryRun,
         });
         if (outPath) {
-          writeFileSync(
+          writeSecureOutputFile(
             outPath,
             summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
-            'utf8',
           );
         }
         io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
@@ -385,10 +421,9 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
       });
 
       if (outPath) {
-        writeFileSync(
+        writeSecureOutputFile(
           outPath,
           summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
-          'utf8',
         );
       }
       io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
@@ -414,12 +449,28 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
   }
 }
 
-const isDirectMain =
-  typeof process.argv[1] === 'string' &&
-  fileURLToPath(import.meta.url).replace(/\\/g, '/').toLowerCase() ===
-    process.argv[1].replace(/\\/g, '/').toLowerCase();
+/**
+ * Resolves symlinks (such as POSIX `node_modules/.bin/colab-compute` -> `dist/cli.js`) so direct
+ * CLI invocations work identically across `node dist/cli.js`, `npx colab-compute`, and global bins.
+ */
+export function isDirectMainModule(metaUrl: string, argv1: string | undefined): boolean {
+  if (typeof argv1 !== 'string' || argv1.length === 0) return false;
+  const selfPath = fileURLToPath(metaUrl);
+  const normalize = (p: string): string => {
+    const slashed = p.replace(/\\/g, '/');
+    return process.platform === 'win32' ? slashed.toLowerCase() : slashed;
+  };
+  if (normalize(selfPath) === normalize(resolve(argv1))) {
+    return true;
+  }
+  try {
+    return normalize(realpathSync(selfPath)) === normalize(realpathSync(argv1));
+  } catch {
+    return false;
+  }
+}
 
-if (isDirectMain) {
+if (isDirectMainModule(import.meta.url, process.argv[1])) {
   runCli(process.argv.slice(2)).then(
     (code) => {
       process.exitCode = code;

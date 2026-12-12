@@ -46,5 +46,12 @@ describe('createDefaultColabExecutor real subprocess transport', () => {
     await expect(
       execNode(['-e', 'setTimeout(()=>{},5000)'], { timeoutMs: 100 }),
     ).rejects.toBeInstanceOf(ColabComputeError);
+
+    await expect(
+      execNode(['-e', 'process.stdout.write("x".repeat(4096))'], {
+        maxBufferBytes: 512,
+        timeoutMs: 5_000,
+      }),
+    ).rejects.toMatchObject({ code: 'EXEC_FAILED' });
   });
 });

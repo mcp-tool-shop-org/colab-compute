@@ -11,9 +11,9 @@
  * - Hard aggregate CU cap + wall timer + guaranteed `finally` orphan-VM teardown.
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { DEFAULT_CARD, computeSafeWorkerCap, validateSessionName } from './cards.js';
+import { DEFAULT_CARD, assertSafePath, computeSafeWorkerCap, validateSessionName } from './cards.js';
 import { ColabOllamaClient } from './ollama.js';
 import { ColabComputeError, scrubColabSecrets } from './secrets.js';
 import type { ColabSessionManager } from './session-manager.js';
@@ -33,9 +33,20 @@ import type {
   ShardWorkerContext,
 } from './types.js';
 
+export const MAX_CHECKPOINT_FILE_BYTES = 64 * 1024 * 1024; // 64 MiB pre-parse safety cap
+
 function loadResumedOutcomes<R>(checkpointPath: string): Map<string, ShardItemOutcome<R>> {
   const resumed = new Map<string, ShardItemOutcome<R>>();
   if (!existsSync(checkpointPath)) return resumed;
+
+  const stats = statSync(checkpointPath);
+  if (stats.size > MAX_CHECKPOINT_FILE_BYTES) {
+    throw new ColabComputeError(
+      'INVALID_INPUT',
+      `Checkpoint file "${checkpointPath}" (${stats.size} bytes) exceeds ${MAX_CHECKPOINT_FILE_BYTES}-byte safety limit.`,
+      'Rotate or archive oversized checkpoint logs before resuming.',
+    );
+  }
 
   const raw = readFileSync(checkpointPath, 'utf8');
   for (const line of raw.split(/\r?\n/)) {
@@ -54,9 +65,14 @@ function loadResumedOutcomes<R>(checkpointPath: string): Map<string, ShardItemOu
 }
 
 function appendCheckpointRecord<R>(checkpointPath: string, outcome: ShardItemOutcome<R>): void {
-  mkdirSync(dirname(checkpointPath), { recursive: true });
+  mkdirSync(dirname(checkpointPath), { recursive: true, mode: 0o700 });
   const sanitized = scrubColabSecrets(JSON.stringify(outcome));
-  appendFileSync(checkpointPath, `${sanitized}\n`, 'utf8');
+  appendFileSync(checkpointPath, `${sanitized}\n`, { encoding: 'utf8', mode: 0o600 });
+  try {
+    chmodSync(checkpointPath, 0o600);
+  } catch {
+    // Ignore Windows / non-POSIX filesystem chmod differences
+  }
 }
 
 export class ColabShardPool {
@@ -81,11 +97,15 @@ export class ColabShardPool {
     );
     const autoDegrade = options.autoDegradeWorkers ?? true;
     const maxItemRetries = Math.max(0, options.maxItemRetries ?? 2);
+    const safeCheckpointPath =
+      options.checkpointPath !== undefined
+        ? assertSafePath(options.checkpointPath, 'checkpoint')
+        : undefined;
 
     // Load previously succeeded checkpoints when resuming
     const resumedMap =
-      options.resume && options.checkpointPath
-        ? loadResumedOutcomes<R>(options.checkpointPath)
+      options.resume && safeCheckpointPath
+        ? loadResumedOutcomes<R>(safeCheckpointPath)
         : new Map<string, ShardItemOutcome<R>>();
 
     const pendingItems = items.filter((item) => !resumedMap.has(item.id));
@@ -285,8 +305,8 @@ export class ColabShardPool {
             };
             outcomesById.set(entry.item.id, outcome);
             succeededCount += 1;
-            if (options.checkpointPath) {
-              appendCheckpointRecord(options.checkpointPath, outcome);
+            if (safeCheckpointPath) {
+              appendCheckpointRecord(safeCheckpointPath, outcome);
             }
             emitProgress(outcome);
           } catch (err) {
@@ -332,8 +352,8 @@ export class ColabShardPool {
             };
             outcomesById.set(entry.item.id, outcome);
             failedCount += 1;
-            if (options.checkpointPath) {
-              appendCheckpointRecord(options.checkpointPath, outcome);
+            if (safeCheckpointPath) {
+              appendCheckpointRecord(safeCheckpointPath, outcome);
             }
             emitProgress(outcome);
           }

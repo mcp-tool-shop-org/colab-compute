@@ -397,5 +397,14 @@ describe('ColabShardPool (2x T4 horizontal sharding, auto-degrade, work-stealing
         { sessionPrefix: 'strict', maxWorkers: 2, autoDegradeWorkers: false },
       ),
     ).rejects.toMatchObject({ code: 'POOL_CEILING_REACHED' });
+
+    // Control-byte checkpoint path rejected up front
+    await expect(
+      strictPool.run(
+        [{ id: '1', payload: 1 }],
+        async () => 'ok',
+        { sessionPrefix: 'strict', checkpointPath: 'bad\x00ckpt.jsonl', dryRun: true },
+      ),
+    ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
   });
 });

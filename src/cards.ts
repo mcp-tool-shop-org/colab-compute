@@ -187,6 +187,30 @@ export function validateModelName(model: string): string {
       'Model names must match ^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$ (no whitespace or leading dashes).',
     );
   }
+  if (/:cloud$/i.test(trimmed) || /-cloud(?::|$)/i.test(trimmed)) {
+    throw new ColabComputeError(
+      'INVALID_INPUT',
+      `Ollama Cloud model tag "${trimmed}" is not permitted.`,
+      'Use open-weight Ollama models running locally inside the Colab VM (e.g. qwen2.5:14b).',
+    );
+  }
+  return trimmed;
+}
+
+/**
+ * Validates a file or remote transfer path against empty values, leading `-` flag injection,
+ * and ASCII control characters (`\x00-\x1f`, `\x7f`).
+ */
+export function assertSafePath(rawPath: string, label: string): string {
+  const trimmed = rawPath.trim();
+  // eslint-disable-next-line no-control-regex
+  if (!trimmed || trimmed.startsWith('-') || /[\x00-\x1f\x7f]/.test(trimmed)) {
+    throw new ColabComputeError(
+      'INVALID_INPUT',
+      `Invalid ${label} path "${trimmed}".`,
+      'Paths must be non-empty, must not begin with "-", and must not contain control characters.',
+    );
+  }
   return trimmed;
 }
 
