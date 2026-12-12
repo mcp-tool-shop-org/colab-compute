@@ -113,42 +113,52 @@
       },
       {
         "commits": 1,
-        "lines": 29,
+        "lines": 21,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 156,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 1,
-        "lines": 29,
+        "commits": 2,
+        "lines": 40,
         "path": ".github/workflows/codeql.yml"
       },
       {
-        "commits": 1,
-        "lines": 17,
+        "commits": 2,
+        "lines": 24,
         "path": ".github/workflows/dependency-review.yml"
       },
       {
-        "commits": 1,
-        "lines": 21,
+        "commits": 2,
+        "lines": 30,
         "path": ".github/workflows/fuzz.yml"
       },
       {
         "commits": 1,
-        "lines": 57,
+        "lines": 59,
+        "path": ".github/workflows/pages.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 328,
         "path": ".github/workflows/release.yml"
       },
       {
-        "commits": 1,
-        "lines": 32,
+        "commits": 2,
+        "lines": 34,
         "path": ".github/workflows/scorecard.yml"
       },
       {
-        "commits": 1,
-        "lines": 7,
+        "commits": 2,
+        "lines": 13,
         "path": ".gitignore"
       },
       {
-        "commits": 1,
-        "lines": 15,
+        "commits": 2,
+        "lines": 29,
         "path": "CHANGELOG.md"
       },
       {
@@ -162,44 +172,49 @@
         "path": "LICENSE"
       },
       {
-        "commits": 1,
-        "lines": 123,
+        "commits": 2,
+        "lines": 175,
         "path": "README.md"
       },
       {
-        "commits": 1,
-        "lines": 20,
+        "commits": 2,
+        "lines": 54,
         "path": "SECURITY.md"
       },
       {
-        "commits": 1,
-        "lines": 9,
+        "commits": 2,
+        "lines": 84,
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 1,
-        "lines": 98,
+        "commits": 2,
+        "lines": 163,
         "path": "atlas/README.md"
       },
       {
-        "commits": 1,
-        "lines": 18,
+        "commits": 2,
+        "lines": 26,
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 1,
-        "lines": 435,
+        "commits": 2,
+        "lines": 696,
         "path": "atlas/page.json"
       },
       {
-        "commits": 1,
-        "lines": 311,
+        "commits": 2,
+        "lines": 394,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 1,
-        "lines": 2049,
+        "commits": 2,
+        "lines": 3498,
         "path": "atlas/structure.json"
+      },
+      {
+        "commits": 1,
+        "lines": 15,
+        "path": "codecov.yml"
       },
       {
         "commits": 1,
@@ -207,33 +222,128 @@
         "path": "eslint.config.js"
       },
       {
-        "commits": 1,
-        "lines": 2834,
+        "commits": 2,
+        "lines": 2838,
         "path": "package-lock.json"
       },
       {
-        "commits": 1,
-        "lines": 71,
+        "commits": 2,
+        "lines": 78,
         "path": "package.json"
       },
       {
         "commits": 1,
-        "lines": 236,
+        "lines": 81,
+        "path": "scripts/check-pack.mjs"
+      },
+      {
+        "commits": 1,
+        "lines": 37,
+        "path": "site/astro.config.mjs"
+      },
+      {
+        "commits": 1,
+        "lines": 6256,
+        "path": "site/package-lock.json"
+      },
+      {
+        "commits": 1,
+        "lines": 21,
+        "path": "site/package.json"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "site/public/favicon.svg"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "site/src/assets/logo.png"
+      },
+      {
+        "commits": 1,
+        "lines": 7,
+        "path": "site/src/content.config.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 97,
+        "path": "site/src/content/docs/handbook/getting-started.md"
+      },
+      {
+        "commits": 1,
+        "lines": 61,
+        "path": "site/src/content/docs/handbook/hardware-catalog.md"
+      },
+      {
+        "commits": 1,
+        "lines": 45,
+        "path": "site/src/content/docs/handbook/index.md"
+      },
+      {
+        "commits": 1,
+        "lines": 78,
+        "path": "site/src/content/docs/handbook/ollama-transport.md"
+      },
+      {
+        "commits": 1,
+        "lines": 79,
+        "path": "site/src/content/docs/handbook/reference.md"
+      },
+      {
+        "commits": 1,
+        "lines": 65,
+        "path": "site/src/content/docs/handbook/security.md"
+      },
+      {
+        "commits": 1,
+        "lines": 89,
+        "path": "site/src/content/docs/handbook/sharding.md"
+      },
+      {
+        "commits": 1,
+        "lines": 35,
+        "path": "site/src/pages/index.astro"
+      },
+      {
+        "commits": 1,
+        "lines": 156,
+        "path": "site/src/site-config.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 3,
+        "path": "site/src/styles/global.css"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "site/src/styles/starlight-custom.css"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "site/tsconfig.json"
+      },
+      {
+        "commits": 2,
+        "lines": 260,
         "path": "src/cards.ts"
       },
       {
-        "commits": 1,
-        "lines": 306,
+        "commits": 2,
+        "lines": 334,
         "path": "src/cli-transport.ts"
       },
       {
-        "commits": 1,
-        "lines": 432,
+        "commits": 2,
+        "lines": 537,
         "path": "src/cli.ts"
       },
       {
-        "commits": 1,
-        "lines": 74,
+        "commits": 2,
+        "lines": 78,
         "path": "src/index.ts"
       },
       {
@@ -247,28 +357,28 @@
         "path": "src/secrets.ts"
       },
       {
-        "commits": 1,
-        "lines": 578,
+        "commits": 2,
+        "lines": 599,
         "path": "src/session-manager.ts"
       },
       {
-        "commits": 1,
-        "lines": 461,
+        "commits": 2,
+        "lines": 501,
         "path": "src/shard-pool.ts"
       },
       {
-        "commits": 1,
-        "lines": 333,
+        "commits": 2,
+        "lines": 334,
         "path": "src/types.ts"
       },
       {
-        "commits": 1,
-        "lines": 134,
+        "commits": 2,
+        "lines": 146,
         "path": "tests/cards-and-secrets.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 224,
+        "commits": 2,
+        "lines": 286,
         "path": "tests/cli.test.ts"
       },
       {
@@ -282,14 +392,19 @@
         "path": "tests/session-and-ollama.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 401,
+        "commits": 2,
+        "lines": 410,
         "path": "tests/shard-pool.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 50,
+        "commits": 2,
+        "lines": 57,
         "path": "tests/transport.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 28,
+        "path": "tests/version-alignment.test.ts"
       },
       {
         "commits": 1,
@@ -312,9 +427,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-12T23:53:51.922Z",
+  "generatedAt": "2026-12-12T23:54:56.780Z",
   "generatedFrom": {
-    "commit": "2c1de6768e52bf02f3e26672f5b55cb16e23d064"
+    "commit": "02827d0e1a97222af7194fc704ada0ca93cc4b06"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -335,7 +450,7 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-11T07:35:17-05:00",
+    "headDate": "2026-12-12T18:54:36-05:00",
     "inScopeFiles": 63,
     "pinnedStart": null,
     "priorFloor": "fallen",
@@ -344,7 +459,7 @@
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-14T12:35:17.000Z",
+    "since": "2026-06-15T23:54:36.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

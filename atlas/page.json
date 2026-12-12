@@ -43,135 +43,33 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 23,
+      "added": 0,
       "assigned": 0,
-      "changed": 25,
+      "changed": 0,
       "moved": 0,
-      "parts": 6,
+      "parts": 0,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also starts by hand.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also runs scripts/check-pack.mjs, site/astro.config.mjs and site/src/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "scripts/check-pack.mjs",
-          "site/astro.config.mjs",
-          "site/src/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Deploy site to GitHub Pages (.github/workflows/pages.yml) is a new door. It starts on a push to main touching 2 paths; or by hand. It runs site/astro.config.mjs and site/src/.",
-        "subjects": [
-          ".github/workflows/pages.yml",
-          "site/astro.config.mjs",
-          "site/src/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 2 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "CHANGELOG.md is now read by .github/workflows/release.yml, scripts/check-pack.mjs and tests/version-alignment.test.ts.",
-        "subjects": [
-          "CHANGELOG.md",
-          ".github/workflows/release.yml",
-          "scripts/check-pack.mjs",
-          "tests/version-alignment.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "LICENSE is now read by scripts/check-pack.mjs.",
-        "subjects": [
-          "LICENSE",
-          "scripts/check-pack.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "README.md is now read by scripts/check-pack.mjs.",
-        "subjects": [
-          "README.md",
-          "scripts/check-pack.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 5 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `runCli` gained a step, `assertSafePath`, before `assertSafePath`.",
-        "subjects": [
-          "src/cli.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `runCli` gained a step, `assertSafePath`, after `assertSafePath`.",
-        "subjects": [
-          "src/cli.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `runCli` lost a step, `runShardedPythonBatch`.",
-        "subjects": [
-          "src/cli.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "And 1 more change to the order of work.",
-        "subjects": []
-      },
-      {
-        "kind": "part",
-        "sentence": "scripts is a new part, drawn from `scripts/**`.",
-        "subjects": [
-          "scripts"
-        ]
-      },
-      {
-        "kind": "part",
-        "sentence": "site is a new part, drawn from `site/**`.",
-        "subjects": [
-          "site"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "23 files added and 25 changed content, across 6 parts.",
+        "sentence": "Nothing structural changed since 2026-12-12; no file changed.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b8ec458da403cc471f8dea3f1f0bb5d7067923cb",
-      "generatedAt": "2026-12-11T12:35:16.852Z"
+      "commit": "2c1de6768e52bf02f3e26672f5b55cb16e23d064",
+      "generatedAt": "2026-12-12T23:53:51.922Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "2c1de6768e52bf02f3e26672f5b55cb16e23d064",
+  "commit": "02827d0e1a97222af7194fc704ada0ca93cc4b06",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (19 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
   "doors": [
@@ -470,7 +368,7 @@
   ],
   "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-12T23:53:51.922Z",
+  "generatedAt": "2026-12-12T23:54:56.780Z",
   "limits": [
     "5 writes and 8 reads go to a path their caller passes, not to this repository.",
     "3 commands are built at run time and not followed.",

@@ -1,28 +1,14 @@
 # colab-compute: how it works
 
-Mapped at 2026-12-12 from commit 2c1de67 by Atlas 1.29.0.
+Mapped at 2026-12-12 from commit 02827d0 by Atlas 1.29.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (19 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.
 
-## What changed since 2026-12-11 (b8ec458)
+## What changed since 2026-12-12 (2c1de67)
 
-- CI now also starts by hand.
-- CI now also runs scripts/check-pack.mjs, site/astro.config.mjs and site/src/.
-- Deploy site to GitHub Pages (.github/workflows/pages.yml) is a new door. It starts on a push to main touching 2 paths; or by hand. It runs site/astro.config.mjs and site/src/.
-- And 2 more changes to doors.
-- CHANGELOG.md is now read by .github/workflows/release.yml, scripts/check-pack.mjs and tests/version-alignment.test.ts.
-- LICENSE is now read by scripts/check-pack.mjs.
-- README.md is now read by scripts/check-pack.mjs.
-- And 5 more new writers and readers of places.
-- In src/cli.ts, `runCli` gained a step, `assertSafePath`, before `assertSafePath`.
-- In src/cli.ts, `runCli` gained a step, `assertSafePath`, after `assertSafePath`.
-- In src/cli.ts, `runCli` lost a step, `runShardedPythonBatch`.
-- And 1 more change to the order of work.
-- scripts is a new part, drawn from `scripts/**`.
-- site is a new part, drawn from `site/**`.
-- 23 files added and 25 changed content, across 6 parts.
+Nothing structural changed since 2026-12-12; no file changed.
 
 ## What comes in
 
