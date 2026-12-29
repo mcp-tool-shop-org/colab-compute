@@ -2,6 +2,15 @@
 
 All notable changes to `@mcptoolshop/colab-compute` are documented here.
 
+## [0.2.1] - 2026-12-29
+
+### Performance
+- **Non-blocking async fd-based checkpoint I/O (`src/shard-pool.ts`, `src/cli.ts`, [#4](https://github.com/mcp-tool-shop-org/colab-compute/pull/4)):** Replaced synchronous `node:fs` calls in `loadResumedOutcomes`, `AsyncCheckpointWriter`, and `writeSecureOutputFile` with `node:fs/promises` fd-based operations (`open`/`chmod`/`stat`/`read`/`write`/atomic `rename`), coalesced non-blocking append flushing, and isolated checkpoint persistence outside `workerFn` retry handling so disk I/O errors cannot re-bill GPU items.
+- **Shared preflight & parallel worker warmup (`src/session-manager.ts`, `src/shard-pool.ts`, [#4](https://github.com/mcp-tool-shop-org/colab-compute/pull/4)):** Added `preflightBatch()` (fetching `listSessions` and `readUsage` once before fan-out) and parallelized Phase 1 worker provisioning and `onWorkerStart` warmup via `Promise.allSettled` with deterministic worker ordering and full partial-startup teardown (`2.36x` faster 3-worker warmup).
+
+### Accessibility & Security
+- **Docs site WCAG 2.2 AA & dependency hygiene (`site/`, [#3](https://github.com/mcp-tool-shop-org/colab-compute/pull/3)):** Upgraded `@mcptoolshop/site-theme` to `2.4.1`, cleared `site/` audit vulnerabilities (`0` vulnerabilities), set `logo.alt: ''`, added WCAG 2.2 AA light/dark Starlight palettes, raised `--color-edge` to `#71717a`, enforced 320px reflow and `>= 24px` targets, and added keyboard-scrollable code/table regions and accessible Search shortcut `<kbd>`.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

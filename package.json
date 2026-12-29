@@ -1,6 +1,6 @@
 {
   "name": "@mcptoolshop/colab-compute",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-dependency Node.js/TypeScript engine and CLI for spending Google Colab Compute Units safely — T4-first capacity fallback, ToS-compliant Ollama-over-Colab, 2x T4 horizontal task sharding, CU budget caps, and orphan-VM cleanup.",
   "type": "module",
   "main": "dist/index.js",
