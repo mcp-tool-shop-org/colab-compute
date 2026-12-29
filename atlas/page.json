@@ -43,32 +43,40 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 3,
       "assigned": 0,
       "changed": 6,
       "moved": 0,
-      "parts": 3,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "landing",
-        "sentence": "src/shard-pool.ts is now read by tests/stitch-perf.test.ts.",
+        "sentence": "package.json is now also read by tests/site-a11y.test.ts.",
         "subjects": [
-          "src/shard-pool.ts",
-          "tests/stitch-perf.test.ts"
+          "package.json",
+          "tests/site-a11y.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/ is now read by tests/site-a11y.test.ts.",
+        "subjects": [
+          "site/",
+          "tests/site-a11y.test.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 6 changed content, across 3 parts.",
+        "sentence": "3 files added and 6 changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "02827d0e1a97222af7194fc704ada0ca93cc4b06",
-      "generatedAt": "2026-12-12T23:54:56.780Z"
+      "commit": "4f0ebeccf84fb5494d6d9358e7f3305e32fa757a",
+      "generatedAt": "2026-12-29T20:11:52.359Z"
     },
     "unchanged": false
   },
@@ -77,9 +85,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "4f0ebeccf84fb5494d6d9358e7f3305e32fa757a",
+  "commit": "06d8c0bb152dafed5615c155d2749ee5e78f671f",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (20 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
+  "derived": "6 parts, mostly TypeScript (21 files), Astro (3), JavaScript (3) and CSS (2). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
   "doors": [
     {
       "builds": [
@@ -102,7 +110,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
         },
         {
           "boundary": "src",
@@ -112,7 +120,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 8
+          "files": 9
         }
       ],
       "runs": [
@@ -123,7 +131,7 @@
         "tests/"
       ],
       "runsCount": 5,
-      "runsMore": 10,
+      "runsMore": 11,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -161,7 +169,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 8
+          "files": 9
         }
       ],
       "runs": [
@@ -226,7 +234,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
         }
       ],
       "runs": [
@@ -376,7 +384,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T20:11:52.359Z",
+  "generatedAt": "2026-12-29T20:13:43.569Z",
   "limits": [
     "1 write uses a path built at run time and is not named here.",
     "5 writes and 6 reads go to a path their caller passes, not to this repository.",
@@ -526,7 +534,7 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 8,
+  "testFiles": 9,
   "testedBy": {
     "src": 7
   },
