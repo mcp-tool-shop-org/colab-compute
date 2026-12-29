@@ -29,6 +29,7 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     cardClass: 'gpu',
     cliFlag: '--gpu',
     cliValue: 'T4',
+    available: true,
     vramGb: 16,
     computeCap: [7, 5],
     supportsBf16: false,
@@ -44,6 +45,7 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     cardClass: 'gpu',
     cliFlag: '--gpu',
     cliValue: 'L4',
+    available: true,
     vramGb: 24,
     computeCap: [8, 9],
     supportsBf16: true,
@@ -59,6 +61,7 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     cardClass: 'gpu',
     cliFlag: '--gpu',
     cliValue: 'A100',
+    available: true,
     vramGb: 40,
     computeCap: [8, 0],
     supportsBf16: true,
@@ -66,14 +69,31 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     poolCeiling: 3,
     allowedShapes: ['standard', 'high-mem'],
     defaultShape: 'standard',
-    minRateCuPerHr: 5.3,
+    minRateCuPerHr: 1.0,
     recommendedMaxOllamaModelB: 32,
+  },
+  A100_80GB: {
+    card: 'A100_80GB',
+    cardClass: 'gpu',
+    cliFlag: '--gpu',
+    cliValue: 'A100',
+    available: true,
+    vramGb: 80,
+    computeCap: [8, 0],
+    supportsBf16: true,
+    recommendedDtype: 'bf16',
+    poolCeiling: 3,
+    allowedShapes: ['high-mem'],
+    defaultShape: 'high-mem',
+    minRateCuPerHr: 1.0,
+    recommendedMaxOllamaModelB: 70,
   },
   G4: {
     card: 'G4',
     cardClass: 'gpu',
     cliFlag: '--gpu',
     cliValue: 'G4',
+    available: true,
     vramGb: 96,
     computeCap: [8, 9],
     supportsBf16: true,
@@ -86,9 +106,10 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
   },
   V5E1: {
     card: 'V5E1',
-    cardClass: 'tpu',
+    cardClass: 'gpu',
     cliFlag: '--tpu',
     cliValue: 'v5e1',
+    available: true,
     vramGb: 16,
     computeCap: [0, 0],
     supportsBf16: true,
@@ -96,14 +117,15 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     poolCeiling: 1,
     allowedShapes: ['standard'],
     defaultShape: 'standard',
-    minRateCuPerHr: 1.5,
+    minRateCuPerHr: 1.0,
     recommendedMaxOllamaModelB: 0,
   },
   V6E1: {
     card: 'V6E1',
-    cardClass: 'tpu',
+    cardClass: 'gpu',
     cliFlag: '--tpu',
     cliValue: 'v6e1',
+    available: true,
     vramGb: 32,
     computeCap: [0, 0],
     supportsBf16: true,
@@ -111,7 +133,23 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     poolCeiling: 1,
     allowedShapes: ['standard'],
     defaultShape: 'standard',
-    minRateCuPerHr: 2.5,
+    minRateCuPerHr: 1.0,
+    recommendedMaxOllamaModelB: 0,
+  },
+  H100: {
+    card: 'H100',
+    cardClass: 'gpu',
+    cliFlag: '--gpu',
+    cliValue: 'H100',
+    available: false,
+    vramGb: 80,
+    computeCap: [9, 0],
+    supportsBf16: true,
+    recommendedDtype: 'bf16',
+    poolCeiling: 0,
+    allowedShapes: ['standard', 'high-mem'],
+    defaultShape: 'standard',
+    minRateCuPerHr: 1.0,
     recommendedMaxOllamaModelB: 0,
   },
   CPU: {
@@ -119,6 +157,7 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     cardClass: 'cpu',
     cliFlag: '--cpu',
     cliValue: null,
+    available: true,
     vramGb: 0,
     computeCap: [0, 0],
     supportsBf16: false,
@@ -129,6 +168,14 @@ export const COLAB_CARDS: Readonly<Record<ColabCard, CardSpec>> = {
     minRateCuPerHr: 0.26,
     recommendedMaxOllamaModelB: 3,
   },
+};
+
+const CARD_ALIASES: Readonly<Record<string, ColabCard>> = {
+  'A100-80GB': 'A100_80GB',
+  'A100 80GB': 'A100_80GB',
+  'A100_40GB': 'A100',
+  'A100-40GB': 'A100',
+  'A100 40GB': 'A100',
 };
 
 export function isValidCard(value: string): value is ColabCard {
@@ -146,7 +193,8 @@ export function parseCardChain(raw?: string | null): ColabCard[] {
 
   const out: ColabCard[] = [];
   for (const part of trimmed.split(',')) {
-    const token = part.trim();
+    const rawToken = part.trim();
+    const token = CARD_ALIASES[rawToken] ?? rawToken;
     if (token && isValidCard(token) && !out.includes(token)) {
       out.push(token);
     }
@@ -225,6 +273,13 @@ export function buildNewSessionArgs(
 ): { args: string[]; resolvedShape: CardShape } {
   const safeSession = validateSessionName(session);
   const spec = COLAB_CARDS[card];
+  if (!spec.available) {
+    throw new ColabComputeError(
+      'CAPACITY_UNAVAILABLE',
+      `Card "${card}" is currently unavailable on the Colab plan.`,
+      'Select an available accelerator such as T4, L4, A100, A100_80GB, G4, V5E1, V6E1, or CPU.',
+    );
+  }
   const resolvedShape = resolveCardShape(card, requestedShape);
 
   const args: string[] = ['new', '-s', safeSession];

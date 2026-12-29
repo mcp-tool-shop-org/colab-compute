@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-`@mcptoolshop/colab-compute` ships an empirically verified hardware catalog (`COLAB_CARDS`) covering all seven Google Colab accelerator tiers supported by `google-colab-cli >= 0.8.1`.
+`@mcptoolshop/colab-compute` ships an empirically verified hardware catalog (`COLAB_CARDS`) synced with `colab-runner` covering all nine Google Colab accelerator tiers for `google-colab-cli >= 0.8.1`.
 
 ## Verified Accelerator Matrix
 
@@ -13,10 +13,12 @@ sidebar:
 | :--- | :---: | :--- | ---: | :---: | :---: | :---: | :---: | :--- | ---: | ---: |
 | **`T4`** *(default)* | `gpu` | `--gpu T4` | `16 GB` | `7.5` | No | `fp16` | **`2`** | `standard`, `high-mem` | `1.07` | `14B` |
 | `L4` | `gpu` | `--gpu L4` | `24 GB` | `8.9` | Yes | `bf16` | `3` | `standard` only | `1.00` | `24B` |
-| `A100` | `gpu` | `--gpu A100` | `40 / 80 GB` | `8.0` | Yes | `bf16` | `3` | `standard`, `high-mem` | `5.30` | `32B` |
+| `A100` | `gpu` | `--gpu A100` | `40 GB` | `8.0` | Yes | `bf16` | `3` | `standard`, `high-mem` | `1.00` | `32B` |
+| `A100_80GB` | `gpu` | `--gpu A100` | `80 GB` | `8.0` | Yes | `bf16` | `3` | `high-mem` only | `1.00` | `70B` |
 | `G4` *(RTX PRO 6000)* | `gpu` | `--gpu G4` | `96 GB` | `8.9` | Yes | `bf16` | `3` | `standard` only | `10.05` | `72B` |
-| `V5E1` | `tpu` | `--tpu v5e1` | `16 GB` | — | Yes | `bf16` | `1` | `standard` only | `1.50` | — |
-| `V6E1` | `tpu` | `--tpu v6e1` | `32 GB` | — | Yes | `bf16` | `1` | `standard` only | `2.50` | — |
+| `V5E1` *(TPU)* | `gpu` | `--tpu v5e1` | `16 GB` | — | Yes | `bf16` | `1` | `standard` only | `1.00` | — |
+| `V6E1` *(TPU)* | `gpu` | `--tpu v6e1` | `32 GB` | — | Yes | `bf16` | `1` | `standard` only | `1.00` | — |
+| `H100` *(unavailable)* | `gpu` | `--gpu H100` | `80 GB` | `9.0` | Yes | `bf16` | `0` | `standard`, `high-mem` | `1.00` | — |
 | `CPU` | `cpu` | `--high-mem` | — | — | No | `fp32` | `5` | `high-mem` only | `0.26` | `3B` |
 
 > **Total account session ceiling:** `20` concurrent sessions across all pools combined (`TOTAL_ACCOUNT_SESSION_CEILING`).

@@ -260,7 +260,9 @@ describe('site accessibility CSS, config & component wiring', () => {
   });
 });
 
-describe.skipIf(!existsSync(DIST_DIR))('built site HTML accessibility assertions', () => {
+const SKIP_BUILT_HTML = !existsSync(DIST_DIR) && process.env.REQUIRE_SITE_DIST !== '1';
+
+describe.skipIf(SKIP_BUILT_HTML)('built site HTML accessibility assertions', () => {
   const htmlFiles = existsSync(DIST_DIR) ? collectHtmlFiles(DIST_DIR) : [];
 
   it('builds landing page and handbook pages', () => {

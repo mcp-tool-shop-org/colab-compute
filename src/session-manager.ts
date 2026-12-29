@@ -44,7 +44,8 @@ const DEFAULT_MIN_BALANCE_CU = 1.0;
 
 function inferCardFromHardware(hardware: string): ColabCard {
   const upper = hardware.toUpperCase();
-  for (const token of ['G4', 'A100', 'L4', 'T4', 'V6E1', 'V5E1', 'CPU'] as const) {
+  if (/A100[-_ ]80GB/.test(upper)) return 'A100_80GB';
+  for (const token of ['G4', 'A100_80GB', 'A100', 'L4', 'T4', 'V6E1', 'V5E1', 'H100', 'CPU'] as const) {
     if (upper.includes(token) && isValidCard(token)) {
       return token;
     }

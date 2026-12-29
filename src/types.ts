@@ -7,7 +7,17 @@
 import type { ColabOllamaClient } from './ollama.js';
 import type { ColabSessionManager } from './session-manager.js';
 
-export const COLAB_CARDS_LIST = ['T4', 'L4', 'A100', 'G4', 'V5E1', 'V6E1', 'CPU'] as const;
+export const COLAB_CARDS_LIST = [
+  'T4',
+  'L4',
+  'A100',
+  'A100_80GB',
+  'G4',
+  'V5E1',
+  'V6E1',
+  'H100',
+  'CPU',
+] as const;
 export type ColabCard = (typeof COLAB_CARDS_LIST)[number];
 export type CardShape = 'standard' | 'high-mem';
 export type CardClass = 'gpu' | 'tpu' | 'cpu';
@@ -17,6 +27,7 @@ export interface CardSpec {
   readonly cardClass: CardClass;
   readonly cliFlag: '--gpu' | '--tpu' | '--cpu';
   readonly cliValue: string | null;
+  readonly available: boolean;
   readonly vramGb: number;
   readonly computeCap: readonly [number, number];
   readonly supportsBf16: boolean;
