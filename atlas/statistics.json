@@ -83,7 +83,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 0,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
     {
@@ -99,7 +99,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 0,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     }
   ],
@@ -187,8 +187,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 2,
-        "lines": 145,
+        "commits": 3,
+        "lines": 161,
         "path": "atlas/README.md"
       },
       {
@@ -197,18 +197,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 2,
-        "lines": 594,
+        "commits": 3,
+        "lines": 639,
         "path": "atlas/page.json"
       },
       {
-        "commits": 2,
-        "lines": 599,
+        "commits": 3,
+        "lines": 627,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 2,
-        "lines": 3498,
+        "commits": 3,
+        "lines": 3802,
         "path": "atlas/structure.json"
       },
       {
@@ -337,13 +337,13 @@
         "path": "src/cli-transport.ts"
       },
       {
-        "commits": 2,
-        "lines": 537,
+        "commits": 3,
+        "lines": 573,
         "path": "src/cli.ts"
       },
       {
-        "commits": 2,
-        "lines": 78,
+        "commits": 3,
+        "lines": 79,
         "path": "src/index.ts"
       },
       {
@@ -357,18 +357,18 @@
         "path": "src/secrets.ts"
       },
       {
-        "commits": 2,
-        "lines": 599,
+        "commits": 3,
+        "lines": 653,
         "path": "src/session-manager.ts"
       },
       {
-        "commits": 2,
-        "lines": 501,
+        "commits": 3,
+        "lines": 893,
         "path": "src/shard-pool.ts"
       },
       {
-        "commits": 2,
-        "lines": 334,
+        "commits": 3,
+        "lines": 342,
         "path": "src/types.ts"
       },
       {
@@ -395,6 +395,11 @@
         "commits": 2,
         "lines": 410,
         "path": "tests/shard-pool.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 481,
+        "path": "tests/stitch-perf.test.ts"
       },
       {
         "commits": 2,
@@ -427,9 +432,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-29T20:11:44.635Z",
+  "generatedAt": "2026-12-29T20:13:43.569Z",
   "generatedFrom": {
-    "commit": "4f0ebeccf84fb5494d6d9358e7f3305e32fa757a"
+    "commit": "06d8c0bb152dafed5615c155d2749ee5e78f671f"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -441,7 +446,7 @@
   },
   "pairs": [],
   "parameters": {
-    "appliedChangesetLimit": 16.5,
+    "appliedChangesetLimit": 16.75,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -450,16 +455,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-12T19:13:21-05:00",
-    "inScopeFiles": 66,
+    "headDate": "2026-12-29T15:11:54-05:00",
+    "inScopeFiles": 67,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 2,
+    "qualifyingCommits": 3,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-16T00:13:21.000Z",
+    "since": "2026-07-02T20:11:54.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

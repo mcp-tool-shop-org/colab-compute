@@ -108,6 +108,12 @@ export interface ColabSessionManagerOptions {
   now?: () => number;
 }
 
+export interface SessionPreflightSnapshot {
+  readonly raw: string;
+  readonly sessions: readonly ColabSessionInfo[];
+  readonly usage?: ColabUsageInfo;
+}
+
 export interface ProvisionOptions {
   /** Session name (`^[A-Za-z0-9._-]{1,48}$`, no leading dash). */
   session: string;
@@ -119,6 +125,8 @@ export interface ProvisionOptions {
   timeoutMs?: number;
   /** Abort signal. */
   signal?: AbortSignal;
+  /** Optional shared preflight snapshot fetched once before concurrent shard startup. */
+  preflight?: SessionPreflightSnapshot;
 }
 
 export interface ColabVmSpecs {
