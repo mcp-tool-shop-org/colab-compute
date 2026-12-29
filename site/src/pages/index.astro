@@ -32,4 +32,83 @@ import { config } from '../site-config';
       {s.kind === 'api' && <ApiList apis={s.apis} />}
     </Section>
   ))}
+
+  <script is:inline>
+    (() => {
+      const SELECTOR = 'div:has(> table), [data-copy-card] > pre, main pre';
+      const managedAttrs = new WeakMap();
+
+      const getBaseLabel = (el, index) => {
+        const existing = el.getAttribute('aria-label');
+        if (existing && existing.trim()) return existing.trim();
+        const card = el.closest('[data-copy-card]');
+        const cardHeading = card?.querySelector('h1, h2, h3, h4');
+        if (cardHeading?.textContent?.trim()) return `${cardHeading.textContent.trim()} code`;
+        const section = el.closest('section');
+        const sectionHeading = section?.querySelector('h1, h2, h3, h4');
+        if (el.querySelector('table')) {
+          return sectionHeading?.textContent?.trim()
+            ? `${sectionHeading.textContent.trim()} table`
+            : `Scrollable table ${index + 1}`;
+        }
+        return sectionHeading?.textContent?.trim()
+          ? `${sectionHeading.textContent.trim()} code ${index + 1}`
+          : `Scrollable code ${index + 1}`;
+      };
+
+      const syncScrollableRegions = () => {
+        const nodes = Array.from(document.querySelectorAll(SELECTOR));
+        const usedLabels = new Set();
+
+        for (let i = 0; i < nodes.length; i += 1) {
+          const el = nodes[i];
+          if (!(el instanceof HTMLElement)) continue;
+          const overflows = el.scrollWidth > el.clientWidth + 1;
+
+          if (overflows) {
+            if (!managedAttrs.has(el)) {
+              managedAttrs.set(el, {
+                tabindex: el.getAttribute('tabindex'),
+                role: el.getAttribute('role'),
+                ariaLabel: el.getAttribute('aria-label'),
+              });
+            }
+            const base = getBaseLabel(el, i);
+            let label = base;
+            let suffix = 2;
+            while (usedLabels.has(label)) {
+              label = `${base} (${suffix})`;
+              suffix += 1;
+            }
+            usedLabels.add(label);
+
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('role', 'region');
+            el.setAttribute('aria-label', label);
+            el.setAttribute('data-a11y-scroll', 'true');
+          } else {
+            el.removeAttribute('data-a11y-scroll');
+            const orig = managedAttrs.get(el);
+            if (orig) {
+              if (orig.tabindex === null) el.removeAttribute('tabindex');
+              else el.setAttribute('tabindex', orig.tabindex);
+              if (orig.role === null) el.removeAttribute('role');
+              else el.setAttribute('role', orig.role);
+              if (orig.ariaLabel === null) el.removeAttribute('aria-label');
+              else el.setAttribute('aria-label', orig.ariaLabel);
+              managedAttrs.delete(el);
+            }
+          }
+        }
+      };
+
+      syncScrollableRegions();
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(syncScrollableRegions);
+        ro.observe(document.documentElement);
+        document.querySelectorAll(SELECTOR).forEach((el) => ro.observe(el));
+      }
+      window.addEventListener('resize', syncScrollableRegions, { passive: true });
+    })();
+  </script>
 </BaseLayout>
