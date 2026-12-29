@@ -1,18 +1,19 @@
 # colab-compute: how it works
 
-Mapped at 2026-12-12 from commit 02827d0 by Atlas 1.29.0.
+Mapped at 2026-12-29 from commit 4f0ebec by Atlas 1.28.0.
 
 ## What this is
 
-6 parts, mostly TypeScript (19 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.
+6 parts, mostly TypeScript (20 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.
 
-## What changed since 2026-12-12 (2c1de67)
+## What changed since 2026-12-12 (02827d0)
 
-Nothing structural changed since 2026-12-12; no file changed.
+- src/shard-pool.ts is now read by tests/stitch-perf.test.ts.
+- 1 file added and 6 changed content, across 3 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scripts/check-pack.mjs, src/cli.ts, site/astro.config.mjs and 9 more; builds src/.
+1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scripts/check-pack.mjs, src/cli.ts, site/astro.config.mjs and 10 more; builds src/.
 2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs and tests/; builds src/.
 3. **Fuzz.** On a schedule (`23 7 * * 2`), Tuesday at 07:23 UTC; or by hand. Runs tests/fuzz.test.ts.
 4. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
@@ -86,7 +87,7 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .github/, the repository root, scripts/ and site/. Nothing in this repository writes to them.
+People write .github/, the repository root, scripts/ and site/; 1 write with a path built at run time may land here.
 
 ## Where to start
 
@@ -98,7 +99,8 @@ Beside the path, src/cli.ts also calls src/session-manager.ts.
 
 ## What this map cannot see
 
-- 5 writes and 8 reads go to a path their caller passes, not to this repository.
+- 1 write uses a path built at run time and is not named here.
+- 5 writes and 6 reads go to a path their caller passes, not to this repository.
 - 3 commands are built at run time and not followed.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 

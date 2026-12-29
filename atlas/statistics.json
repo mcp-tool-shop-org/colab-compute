@@ -172,8 +172,8 @@
         "path": "LICENSE"
       },
       {
-        "commits": 2,
-        "lines": 175,
+        "commits": 3,
+        "lines": 176,
         "path": "README.md"
       },
       {
@@ -188,7 +188,7 @@
       },
       {
         "commits": 2,
-        "lines": 163,
+        "lines": 145,
         "path": "atlas/README.md"
       },
       {
@@ -198,12 +198,12 @@
       },
       {
         "commits": 2,
-        "lines": 696,
+        "lines": 594,
         "path": "atlas/page.json"
       },
       {
         "commits": 2,
-        "lines": 394,
+        "lines": 599,
         "path": "atlas/statistics.json"
       },
       {
@@ -417,8 +417,8 @@
         "path": "tsconfig.json"
       },
       {
-        "commits": 1,
-        "lines": 20,
+        "commits": 2,
+        "lines": 22,
         "path": "vitest.config.ts"
       }
     ]
@@ -427,9 +427,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-12T23:54:56.780Z",
+  "generatedAt": "2026-12-29T20:11:52.359Z",
   "generatedFrom": {
-    "commit": "02827d0e1a97222af7194fc704ada0ca93cc4b06"
+    "commit": "4f0ebeccf84fb5494d6d9358e7f3305e32fa757a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -441,7 +441,7 @@
   },
   "pairs": [],
   "parameters": {
-    "appliedChangesetLimit": 15.75,
+    "appliedChangesetLimit": 16,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -450,16 +450,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-12T18:54:36-05:00",
-    "inScopeFiles": 63,
+    "headDate": "2026-12-12T19:13:21-05:00",
+    "inScopeFiles": 64,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 1,
+    "qualifyingCommits": 2,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-15T23:54:36.000Z",
+    "since": "2026-06-16T00:13:21.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

@@ -11,7 +11,7 @@
  * - Hard aggregate CU cap + wall timer + guaranteed `finally` orphan-VM teardown.
  */
 
-import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdir, open, type FileHandle } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { DEFAULT_CARD, assertSafePath, computeSafeWorkerCap, validateSessionName } from './cards.js';
 import { ColabOllamaClient } from './ollama.js';
@@ -26,6 +26,7 @@ import type {
   OllamaEmbedResponse,
   OllamaGenerateRequest,
   OllamaGenerateResponse,
+  SessionPreflightSnapshot,
   ShardItem,
   ShardItemOutcome,
   ShardPoolOptions,
@@ -35,20 +36,56 @@ import type {
 
 export const MAX_CHECKPOINT_FILE_BYTES = 64 * 1024 * 1024; // 64 MiB pre-parse safety cap
 
-function loadResumedOutcomes<R>(checkpointPath: string): Map<string, ShardItemOutcome<R>> {
-  const resumed = new Map<string, ShardItemOutcome<R>>();
-  if (!existsSync(checkpointPath)) return resumed;
+function ignoreCleanupError(): void {
+  // Best-effort cleanup/close error ignored intentionally
+}
 
-  const stats = statSync(checkpointPath);
-  if (stats.size > MAX_CHECKPOINT_FILE_BYTES) {
-    throw new ColabComputeError(
-      'INVALID_INPUT',
-      `Checkpoint file "${checkpointPath}" (${stats.size} bytes) exceeds ${MAX_CHECKPOINT_FILE_BYTES}-byte safety limit.`,
-      'Rotate or archive oversized checkpoint logs before resuming.',
-    );
+async function loadResumedOutcomes<R>(checkpointPath: string): Promise<Map<string, ShardItemOutcome<R>>> {
+  const resumed = new Map<string, ShardItemOutcome<R>>();
+  let handle: FileHandle;
+  try {
+    handle = await open(checkpointPath, 'r');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+      return resumed;
+    }
+    throw err;
   }
 
-  const raw = readFileSync(checkpointPath, 'utf8');
+  let raw: string;
+  try {
+    const stats = await handle.stat();
+    if (stats.size > MAX_CHECKPOINT_FILE_BYTES) {
+      throw new ColabComputeError(
+        'INVALID_INPUT',
+        `Checkpoint file "${checkpointPath}" (${stats.size} bytes) exceeds ${MAX_CHECKPOINT_FILE_BYTES}-byte safety limit.`,
+        'Rotate or archive oversized checkpoint logs before resuming.',
+      );
+    }
+
+    const chunkSize = Math.min(256 * 1024, Math.max(1024, stats.size || 1024));
+    const chunk = Buffer.alloc(chunkSize);
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
+
+    while (true) {
+      const { bytesRead } = await handle.read(chunk, 0, chunk.length, null);
+      if (bytesRead === 0) break;
+      totalBytes += bytesRead;
+      if (totalBytes > MAX_CHECKPOINT_FILE_BYTES) {
+        throw new ColabComputeError(
+          'INVALID_INPUT',
+          `Checkpoint file "${checkpointPath}" (${totalBytes} bytes) exceeds ${MAX_CHECKPOINT_FILE_BYTES}-byte safety limit.`,
+          'Rotate or archive oversized checkpoint logs before resuming.',
+        );
+      }
+      chunks.push(Buffer.from(chunk.subarray(0, bytesRead)));
+    }
+    raw = Buffer.concat(chunks, totalBytes).toString('utf8');
+  } finally {
+    await handle.close();
+  }
+
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -64,14 +101,120 @@ function loadResumedOutcomes<R>(checkpointPath: string): Map<string, ShardItemOu
   return resumed;
 }
 
-function appendCheckpointRecord<R>(checkpointPath: string, outcome: ShardItemOutcome<R>): void {
-  mkdirSync(dirname(checkpointPath), { recursive: true, mode: 0o700 });
-  const sanitized = scrubColabSecrets(JSON.stringify(outcome));
-  appendFileSync(checkpointPath, `${sanitized}\n`, { encoding: 'utf8', mode: 0o600 });
-  try {
-    chmodSync(checkpointPath, 0o600);
-  } catch {
-    // Ignore Windows / non-POSIX filesystem chmod differences
+interface PendingCheckpointWrite {
+  line: string;
+  resolve: () => void;
+  reject: (err: unknown) => void;
+}
+
+/**
+ * Serializes concurrent async JSONL checkpoint appends via a coalesced pending-flush queue.
+ * Uses fd-based `open`/`chmod`/`stat`/`read`/`write` to avoid blocking the event loop and
+ * eliminate path-based TOCTOU races.
+ */
+class AsyncCheckpointWriter<R> {
+  private readonly pending: PendingCheckpointWrite[] = [];
+  private drainPromise: Promise<void> | null = null;
+  private dirReady = false;
+  private handle: FileHandle | null = null;
+  private needsLeadingNewline = false;
+  private closed = false;
+
+  constructor(private readonly checkpointPath: string) {}
+
+  append(outcome: ShardItemOutcome<R>): Promise<void> {
+    if (this.closed) {
+      return Promise.reject(
+        new ColabComputeError('EXEC_FAILED', 'Cannot append to a closed checkpoint writer.'),
+      );
+    }
+    const sanitized = scrubColabSecrets(JSON.stringify(outcome));
+    return new Promise<void>((resolve, reject) => {
+      this.pending.push({ line: `${sanitized}\n`, resolve, reject });
+      if (!this.drainPromise) {
+        this.drainPromise = this.drain();
+      }
+    });
+  }
+
+  private async ensureHandle(): Promise<FileHandle> {
+    if (this.handle) return this.handle;
+    if (!this.dirReady) {
+      await mkdir(dirname(this.checkpointPath), { recursive: true, mode: 0o700 });
+      this.dirReady = true;
+    }
+    const handle = await open(this.checkpointPath, 'a+', 0o600);
+    try {
+      try {
+        await handle.chmod(0o600);
+      } catch {
+        // Ignore Windows / non-POSIX filesystem chmod differences
+      }
+      const stats = await handle.stat();
+      if (stats.size > 0) {
+        const lastByte = Buffer.alloc(1);
+        const { bytesRead } = await handle.read(lastByte, 0, 1, stats.size - 1);
+        this.needsLeadingNewline = bytesRead === 1 && lastByte[0] !== 0x0a;
+      } else {
+        this.needsLeadingNewline = false;
+      }
+      this.handle = handle;
+      return handle;
+    } catch (err) {
+      await handle.close().catch(ignoreCleanupError);
+      throw err;
+    }
+  }
+
+  private async drain(): Promise<void> {
+    try {
+      while (this.pending.length > 0) {
+        const batch = this.pending.splice(0, this.pending.length);
+        try {
+          const handle = await this.ensureHandle();
+          let chunk = batch.map((entry) => entry.line).join('');
+          if (this.needsLeadingNewline) {
+            chunk = `\n${chunk}`;
+            this.needsLeadingNewline = false;
+          }
+          const buf = Buffer.from(chunk, 'utf8');
+          let offset = 0;
+          while (offset < buf.length) {
+            const { bytesWritten } = await handle.write(buf, offset, buf.length - offset);
+            if (bytesWritten <= 0) {
+              throw new Error('Short write while appending to checkpoint file.');
+            }
+            offset += bytesWritten;
+          }
+          for (const entry of batch) {
+            entry.resolve();
+          }
+        } catch (err) {
+          if (this.handle) {
+            const broken = this.handle;
+            this.handle = null;
+            await broken.close().catch(ignoreCleanupError);
+          }
+          for (const entry of batch) {
+            entry.reject(err);
+          }
+        }
+      }
+    } finally {
+      this.drainPromise = null;
+    }
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+    while (this.drainPromise) {
+      await this.drainPromise;
+    }
+    if (this.handle) {
+      const h = this.handle;
+      this.handle = null;
+      await h.close().catch(ignoreCleanupError);
+    }
   }
 }
 
@@ -102,10 +245,10 @@ export class ColabShardPool {
         ? assertSafePath(options.checkpointPath, 'checkpoint')
         : undefined;
 
-    // Load previously succeeded checkpoints when resuming
+    // Load previously succeeded checkpoints when resuming (non-blocking async I/O)
     const resumedMap =
       options.resume && safeCheckpointPath
-        ? loadResumedOutcomes<R>(safeCheckpointPath)
+        ? await loadResumedOutcomes<R>(safeCheckpointPath)
         : new Map<string, ShardItemOutcome<R>>();
 
     const pendingItems = items.filter((item) => !resumedMap.has(item.id));
@@ -158,73 +301,152 @@ export class ColabShardPool {
     }
 
     const uninstallHooks = this.manager.installProcessCleanupHooks();
+    const checkpointWriter = safeCheckpointPath
+      ? new AsyncCheckpointWriter<R>(safeCheckpointPath)
+      : null;
     const outcomesById = new Map<string, ShardItemOutcome<R>>(resumedMap);
     const workers: ShardWorkerContext[] = [];
     let stopReason: ShardRunSummary<R>['stopReason'] = 'completed';
 
     try {
-      // Phase 1: Provision worker sessions (sequentially after worker 0 or in parallel — sequential
-      // avoids racing the account's 2-T4 ceiling while still opening 2 VMs in seconds).
-      for (let i = 0; i < effectiveRequestedWorkers; i++) {
-        if (options.signal?.aborted) {
-          stopReason = 'aborted';
-          break;
-        }
-        const sessionName = `${prefix}-w${i + 1}`;
-        const wChain = options.workerCardChains?.[i] ?? cardChain;
-
+      // Phase 1: Fetch shared preflight session/usage state ONCE, then provision and warm all
+      // requested workers concurrently while preserving deterministic worker index ordering.
+      if (options.signal?.aborted) {
+        stopReason = 'aborted';
+      } else {
+        const sessionNames = Array.from(
+          { length: effectiveRequestedWorkers },
+          (_, i) => `${prefix}-w${i + 1}`,
+        );
+        let preflight: SessionPreflightSnapshot | undefined;
         try {
-          const session = await this.manager.ensureSession({
-            session: sessionName,
-            cardChain: wChain,
-            shape: options.shape,
-            signal: options.signal,
-          });
-          const ollama = new ColabOllamaClient(this.manager, {
-            session: session.name,
-            cardChain: [session.card],
-            shape: session.shape,
-          });
-          const ctx: ShardWorkerContext = {
-            workerIndex: i,
-            session,
-            manager: this.manager,
-            ollama,
-          };
-          if (options.onWorkerStart) {
-            await options.onWorkerStart(ctx);
-          }
-          workers.push(ctx);
+          preflight = await this.manager.preflightBatch(sessionNames, 15_000, options.signal);
         } catch (err) {
           const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
           if (code === 'CAP_EXCEEDED') {
             stopReason = 'cap';
-            break;
-          }
-          if (code === 'WALL_EXCEEDED') {
+          } else if (code === 'WALL_EXCEEDED') {
             stopReason = 'wall';
-            break;
-          }
-          if (code === 'ABORTED') {
+          } else if (code === 'ABORTED') {
             stopReason = 'aborted';
-            break;
+          } else {
+            throw err;
           }
-          // If worker 2+ hit capacity / pool ceiling and autoDegrade is enabled, continue on surviving workers!
-          if (
-            autoDegrade &&
-            workers.length > 0 &&
-            (code === 'POOL_CEILING_REACHED' ||
-              code === 'CAPACITY_UNAVAILABLE' ||
-              code === 'SESSION_PROVISION_FAILED')
-          ) {
-            break;
+        }
+
+        if (stopReason === 'completed') {
+          const startupController = new AbortController();
+          const onExternalAbort = (): void => {
+            startupController.abort(options.signal?.reason);
+          };
+          options.signal?.addEventListener('abort', onExternalAbort, { once: true });
+
+          const startWorker = async (i: number): Promise<ShardWorkerContext> => {
+            if (startupController.signal.aborted) {
+              throw new ColabComputeError('ABORTED', 'Shard worker startup aborted.');
+            }
+            const sessionName = sessionNames[i]!;
+            const wChain = options.workerCardChains?.[i] ?? cardChain;
+
+            try {
+              const session = await this.manager.ensureSession({
+                session: sessionName,
+                cardChain: wChain,
+                shape: options.shape,
+                signal: startupController.signal,
+                preflight,
+              });
+              const ollama = new ColabOllamaClient(this.manager, {
+                session: session.name,
+                cardChain: [session.card],
+                shape: session.shape,
+              });
+              const ctx: ShardWorkerContext = {
+                workerIndex: i,
+                session,
+                manager: this.manager,
+                ollama,
+              };
+              if (options.onWorkerStart) {
+                try {
+                  await options.onWorkerStart(ctx);
+                } catch (startErr) {
+                  await this.manager.stopSession(session.name, { force: false }).catch(ignoreCleanupError);
+                  throw startErr;
+                }
+              }
+              return ctx;
+            } catch (err) {
+              const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
+              const degradable =
+                autoDegrade &&
+                (code === 'POOL_CEILING_REACHED' ||
+                  code === 'CAPACITY_UNAVAILABLE' ||
+                  code === 'SESSION_PROVISION_FAILED');
+              if (!degradable) {
+                startupController.abort(err);
+              }
+              throw err;
+            }
+          };
+
+          let settled: PromiseSettledResult<ShardWorkerContext>[];
+          try {
+            settled = await Promise.allSettled(
+              sessionNames.map((_, i) => startWorker(i)),
+            );
+          } finally {
+            options.signal?.removeEventListener('abort', onExternalAbort);
           }
-          throw err;
+
+          let firstDegradableError: unknown = null;
+          let firstFatalError: unknown = null;
+
+          for (let i = 0; i < settled.length; i++) {
+            const res = settled[i]!;
+            if (res.status === 'fulfilled') {
+              workers.push(res.value);
+              continue;
+            }
+            const err = res.reason;
+            const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
+            if (code === 'CAP_EXCEEDED') {
+              if (stopReason === 'completed') stopReason = 'cap';
+              continue;
+            }
+            if (code === 'WALL_EXCEEDED') {
+              if (stopReason === 'completed') stopReason = 'wall';
+              continue;
+            }
+            if (code === 'ABORTED') {
+              if (stopReason === 'completed') stopReason = 'aborted';
+              continue;
+            }
+            if (
+              autoDegrade &&
+              (code === 'POOL_CEILING_REACHED' ||
+                code === 'CAPACITY_UNAVAILABLE' ||
+                code === 'SESSION_PROVISION_FAILED')
+            ) {
+              if (firstDegradableError === null) firstDegradableError = err;
+              continue;
+            }
+            if (firstFatalError === null) firstFatalError = err;
+          }
+
+          if (options.signal?.aborted) {
+            stopReason = 'aborted';
+          } else if (firstFatalError !== null) {
+            throw firstFatalError;
+          } else if (workers.length === 0 && stopReason === 'completed' && firstDegradableError !== null) {
+            throw firstDegradableError;
+          }
         }
       }
 
-      if (workers.length === 0) {
+      if (stopReason !== 'completed' || workers.length === 0) {
         if (stopReason === 'completed') stopReason = 'no-workers';
+        const stopRes = await this.manager.stopAllOwned();
         return {
           dryRun: false,
           totalItems: items.length,
@@ -232,12 +454,16 @@ export class ColabShardPool {
           failed: pendingItems.length,
           resumedCount: resumedMap.size,
           requestedWorkers: effectiveRequestedWorkers,
-          provisionedWorkers: 0,
-          workerCards: [],
+          provisionedWorkers: workers.length,
+          workerCards: workers.map((w) => ({
+            session: w.session.name,
+            card: w.session.card,
+            shape: w.session.shape,
+          })),
           stopReason,
           estimatedCuSpent: this.manager.getEstimatedCuSpent(),
           elapsedMs: Date.now() - startMs,
-          allSessionsStopped: true,
+          allSessionsStopped: stopRes.allStopped,
           outcomes: [...outcomesById.values()],
         };
       }
@@ -291,6 +517,7 @@ export class ColabShardPool {
           entry.attempts += 1;
 
           const itemStart = Date.now();
+          let outcomeToPersist: ShardItemOutcome<R>;
           try {
             const value = await workerFn(entry.item, ctx);
             consecutiveWorkerErrors = 0;
@@ -305,10 +532,7 @@ export class ColabShardPool {
             };
             outcomesById.set(entry.item.id, outcome);
             succeededCount += 1;
-            if (safeCheckpointPath) {
-              appendCheckpointRecord(safeCheckpointPath, outcome);
-            }
-            emitProgress(outcome);
+            outcomeToPersist = outcome;
           } catch (err) {
             const cErr = err instanceof ColabComputeError ? err : null;
             const code: ColabErrorCode = cErr?.code ?? 'EXEC_FAILED';
@@ -352,11 +576,12 @@ export class ColabShardPool {
             };
             outcomesById.set(entry.item.id, outcome);
             failedCount += 1;
-            if (safeCheckpointPath) {
-              appendCheckpointRecord(safeCheckpointPath, outcome);
-            }
-            emitProgress(outcome);
+            outcomeToPersist = outcome;
           }
+          if (checkpointWriter) {
+            await checkpointWriter.append(outcomeToPersist);
+          }
+          emitProgress(outcomeToPersist);
         }
         activeWorkers = Math.max(0, activeWorkers - 1);
       };
@@ -391,7 +616,8 @@ export class ColabShardPool {
         outcomes: orderedOutcomes,
       };
     } finally {
-      await this.manager.stopAllOwned().catch(() => undefined);
+      await checkpointWriter?.close().catch(ignoreCleanupError);
+      await this.manager.stopAllOwned().catch(ignoreCleanupError);
       uninstallHooks();
     }
   }

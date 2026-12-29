@@ -37,6 +37,7 @@ import type {
   ColabVmSpecs,
   ManagedSession,
   ProvisionOptions,
+  SessionPreflightSnapshot,
 } from './types.js';
 
 const DEFAULT_MIN_BALANCE_CU = 1.0;
@@ -173,13 +174,7 @@ export class ColabSessionManager {
     };
   }
 
-  private async preflightBeforeProvision(
-    timeoutMs: number,
-    signal?: AbortSignal,
-  ): Promise<ColabUsageInfo> {
-    this.assertWithinBudget();
-    const usage = await this.readUsage(Math.min(timeoutMs, 15_000), signal);
-
+  private assertUsageWithinLimits(usage: ColabUsageInfo): void {
     if (usage.balanceCu !== null && usage.balanceCu < this.minBalanceCu) {
       throw new ColabComputeError(
         'INSUFFICIENT_BALANCE',
@@ -198,7 +193,41 @@ export class ColabSessionManager {
         'Close other active Colab sessions or raise maxRateCuPerHr.',
       );
     }
+  }
+
+  private async preflightBeforeProvision(
+    timeoutMs: number,
+    signal?: AbortSignal,
+  ): Promise<ColabUsageInfo> {
+    this.assertWithinBudget();
+    const usage = await this.readUsage(Math.min(timeoutMs, 15_000), signal);
+    this.assertUsageWithinLimits(usage);
     return usage;
+  }
+
+  /**
+   * Pre-fetches shared session listing and (when any uncached session requires provisioning)
+   * launch-time CU usage once, avoiding redundant N-way CLI calls during parallel shard startup.
+   */
+  async preflightBatch(
+    sessionNames: readonly string[],
+    timeoutMs = 15_000,
+    signal?: AbortSignal,
+  ): Promise<SessionPreflightSnapshot> {
+    this.assertWithinBudget();
+    const uncached = sessionNames.filter((name) => !this.sessions.has(validateSessionName(name)));
+    if (uncached.length === 0) {
+      return { raw: '', sessions: [] };
+    }
+    const listed = await this.listSessions(timeoutMs, signal);
+    const needsProvision =
+      this.autoStart && uncached.some((name) => !sessionExistsInOutput(listed.raw, name));
+    if (!needsProvision) {
+      return listed;
+    }
+    const usage = await this.readUsage(timeoutMs, signal);
+    this.assertUsageWithinLimits(usage);
+    return { ...listed, usage };
   }
 
   /**
@@ -214,7 +243,9 @@ export class ColabSessionManager {
     }
 
     const timeoutMs = options.timeoutMs ?? 90_000;
-    const { raw, sessions } = await this.listSessions(Math.min(timeoutMs, 15_000), options.signal);
+    const { raw, sessions } = options.preflight
+      ? options.preflight
+      : await this.listSessions(Math.min(timeoutMs, 15_000), options.signal);
 
     if (sessionExistsInOutput(raw, safeName)) {
       const existing = sessions.find((s) => s.name === safeName);
@@ -252,7 +283,12 @@ export class ColabSessionManager {
     options: ProvisionOptions,
   ): Promise<ManagedSession> {
     const timeoutMs = options.timeoutMs ?? 90_000;
-    await this.preflightBeforeProvision(timeoutMs, options.signal);
+    if (options.preflight?.usage) {
+      this.assertWithinBudget();
+      this.assertUsageWithinLimits(options.preflight.usage);
+    } else {
+      await this.preflightBeforeProvision(timeoutMs, options.signal);
+    }
 
     const chain = options.cardChain && options.cardChain.length > 0 ? options.cardChain : [DEFAULT_CARD];
     let lastFail: ColabExecResult | null = null;

@@ -5,7 +5,9 @@
  * Shipped `colab-compute` CLI binary — doctor, usage, cards, probe, chat, generate, embed, shard, stop.
  */
 
-import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { readFileSync, realpathSync } from 'node:fs';
+import { mkdir, open, rename, unlink } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COLAB_CARDS, assertSafePath, parseCardChain } from './cards.js';
@@ -107,16 +109,28 @@ function getNumberFlag(
   return n;
 }
 
-function writeSecureOutputFile(filePath: string, content: string): void {
-  mkdirSync(dirname(filePath), { recursive: true, mode: 0o700 });
-  const tmpPath = `${filePath}.${process.pid}.tmp`;
-  writeFileSync(tmpPath, content, { encoding: 'utf8', mode: 0o600 });
+async function writeSecureOutputFile(filePath: string, content: string): Promise<void> {
+  await mkdir(dirname(filePath), { recursive: true, mode: 0o700 });
+  const tmpPath = `${filePath}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
+  let handle;
   try {
-    chmodSync(tmpPath, 0o600);
-  } catch {
-    // Ignore non-POSIX chmod differences
+    handle = await open(tmpPath, 'wx', 0o600);
+    await handle.writeFile(content, 'utf8');
+    try {
+      await handle.chmod(0o600);
+    } catch {
+      // Ignore non-POSIX chmod differences
+    }
+    await handle.close();
+    handle = undefined;
+    await rename(tmpPath, filePath);
+  } catch (err) {
+    if (handle) {
+      await handle.close().catch(() => undefined);
+    }
+    await unlink(tmpPath).catch(() => undefined);
+    throw err;
   }
-  renameSync(tmpPath, filePath);
 }
 
 function getBoolFlag(flags: Map<string, string | boolean>, name: string): boolean {
@@ -367,7 +381,7 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
           dryRun,
         });
         if (outPath) {
-          writeSecureOutputFile(
+          await writeSecureOutputFile(
             outPath,
             summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
           );
@@ -421,7 +435,7 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
       });
 
       if (outPath) {
-        writeSecureOutputFile(
+        await writeSecureOutputFile(
           outPath,
           summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
         );

@@ -43,35 +43,43 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 1,
       "assigned": 0,
-      "changed": 0,
+      "changed": 6,
       "moved": 0,
-      "parts": 0,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "landing",
+        "sentence": "src/shard-pool.ts is now read by tests/stitch-perf.test.ts.",
+        "subjects": [
+          "src/shard-pool.ts",
+          "tests/stitch-perf.test.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-12; no file changed.",
+        "sentence": "1 file added and 6 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "2c1de6768e52bf02f3e26672f5b55cb16e23d064",
-      "generatedAt": "2026-12-12T23:53:51.922Z"
+      "commit": "02827d0e1a97222af7194fc704ada0ca93cc4b06",
+      "generatedAt": "2026-12-12T23:54:56.780Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "02827d0e1a97222af7194fc704ada0ca93cc4b06",
+  "commit": "4f0ebeccf84fb5494d6d9358e7f3305e32fa757a",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (19 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
+  "derived": "6 parts, mostly TypeScript (20 files), JavaScript (3), CSS (2) and Astro (1). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
   "doors": [
     {
       "builds": [
@@ -104,7 +112,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 7
+          "files": 8
         }
       ],
       "runs": [
@@ -115,7 +123,7 @@
         "tests/"
       ],
       "runsCount": 5,
-      "runsMore": 9,
+      "runsMore": 10,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -153,7 +161,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 7
+          "files": 8
         }
       ],
       "runs": [
@@ -366,11 +374,12 @@
       "to": "src"
     }
   ],
-  "engine": "1.29.0",
+  "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-12T23:54:56.780Z",
+  "generatedAt": "2026-12-29T20:11:52.359Z",
   "limits": [
-    "5 writes and 8 reads go to a path their caller passes, not to this repository.",
+    "1 write uses a path built at run time and is not named here.",
+    "5 writes and 6 reads go to a path their caller passes, not to this repository.",
     "3 commands are built at run time and not followed.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
@@ -517,12 +526,12 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 7,
+  "testFiles": 8,
   "testedBy": {
-    "src": 6
+    "src": 7
   },
   "testedCodeParts": 1,
-  "unnamedWrites": 0,
+  "unnamedWrites": 1,
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],

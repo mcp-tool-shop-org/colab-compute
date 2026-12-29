@@ -80,7 +80,7 @@
           "path": "LICENSE"
         },
         {
-          "hash": "369b4ed3a24d4e212daf6802a74826327ce02a761160141b87a139ec2e820482",
+          "hash": "b54acead8a29566451d6f0c7559e1e65fa4ebca2baa9bcbf248134c7c65cf25a",
           "path": "README.md"
         },
         {
@@ -511,7 +511,7 @@
       "dynamicReads": 0,
       "dynamicSpawns": 2,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 0,
+      "dynamicWrites": 1,
       "entryPoints": [
         "src/cli.ts",
         "src/index.ts"
@@ -638,47 +638,52 @@
             {
               "in": "readPackageVersion",
               "kind": "catch",
-              "line": 23
+              "line": 25
             },
             {
               "in": "getNumberFlag",
               "kind": "throw",
-              "line": 99
+              "line": 101
             },
             {
               "in": "getNumberFlag",
               "kind": "throw",
-              "line": 102
+              "line": 104
             },
             {
               "in": "getNumberFlag",
               "kind": "throw",
-              "line": 105
+              "line": 107
             },
             {
               "in": "writeSecureOutputFile",
               "kind": "catch",
-              "line": 116
+              "line": 121
+            },
+            {
+              "in": "writeSecureOutputFile",
+              "kind": "catch",
+              "line": 127
+            },
+            {
+              "in": "writeSecureOutputFile",
+              "kind": "throw",
+              "line": 132
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 197
+              "line": 211
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 290
+              "line": 304
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 302
-            },
-            {
-              "in": "runCli",
-              "kind": "throw",
-              "line": 310
+              "line": 316
             },
             {
               "in": "runCli",
@@ -688,25 +693,30 @@
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 329
+              "line": 338
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 349
+              "line": 343
+            },
+            {
+              "in": "runCli",
+              "kind": "throw",
+              "line": 363
             },
             {
               "in": "runCli",
               "kind": "catch",
-              "line": 435
+              "line": 449
             },
             {
               "in": "isDirectMainModule",
               "kind": "catch",
-              "line": 468
+              "line": 482
             }
           ],
-          "hash": "4d6c154d0761a58bd02b02bdea08e853fc56a60451d2862a22fab58698dccb5b",
+          "hash": "70ede257142c9ba011496ed0c5106b7eedc66173244cd0937406e7699da5f064",
           "importsFiles": [
             "src/cards.ts",
             "src/ollama.ts",
@@ -721,19 +731,19 @@
               "calls": [
                 {
                   "branch": "getBoolFlag(parsed.flags, 'version')",
-                  "line": 170,
+                  "line": 184,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "getBoolFlag(parsed.flags, 'help') || !parsed.command",
-                  "line": 174,
+                  "line": 188,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'cards'",
-                  "line": 180,
+                  "line": 194,
                   "name": "COLAB_CARDS",
                   "passed": true,
                   "target": {
@@ -742,7 +752,7 @@
                 },
                 {
                   "branch": "parsed.command === 'cards'",
-                  "line": 182,
+                  "line": 196,
                   "name": "stdout",
                   "target": null
                 },
@@ -757,7 +767,7 @@
                       "via": "isValidCard"
                     }
                   ],
-                  "line": 194,
+                  "line": 208,
                   "name": "parseCardChain",
                   "target": {
                     "file": "src/cards.ts"
@@ -765,7 +775,7 @@
                 },
                 {
                   "branch": "parsed.command === 'usage'",
-                  "line": 221,
+                  "line": 235,
                   "name": "readUsage",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -774,13 +784,13 @@
                 },
                 {
                   "branch": "parsed.command === 'usage'",
-                  "line": 223,
+                  "line": 237,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 233,
+                  "line": 247,
                   "name": "readUsage",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -789,7 +799,7 @@
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 233,
+                  "line": 247,
                   "name": "listSessions",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -798,13 +808,13 @@
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 242,
+                  "line": 256,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 258,
+                  "line": 272,
                   "name": "probe",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -813,7 +823,7 @@
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 258,
+                  "line": 272,
                   "name": "DEFAULT_COLAB_OLLAMA_MODEL",
                   "passed": true,
                   "target": {
@@ -822,13 +832,13 @@
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 260,
+                  "line": 274,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'stop'",
-                  "line": 270,
+                  "line": 284,
                   "name": "stopSession",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -837,12 +847,12 @@
                 },
                 {
                   "branch": "parsed.command === 'stop'",
-                  "line": 272,
+                  "line": 286,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 297,
+                  "line": 311,
                   "name": "chat",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -850,12 +860,12 @@
                   }
                 },
                 {
-                  "line": 298,
+                  "line": 312,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 305,
+                  "line": 319,
                   "name": "generate",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -863,12 +873,12 @@
                   }
                 },
                 {
-                  "line": 306,
+                  "line": 320,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 312,
+                  "line": 326,
                   "name": "embed",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -876,12 +886,12 @@
                   }
                 },
                 {
-                  "line": 313,
+                  "line": 327,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 317,
+                  "line": 331,
                   "name": "stopAllOwned",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -890,7 +900,7 @@
                 },
                 {
                   "branch": "parsed.command === 'shard'",
-                  "line": 326,
+                  "line": 340,
                   "name": "assertSafePath",
                   "target": {
                     "file": "src/cards.ts"
@@ -898,7 +908,7 @@
                 },
                 {
                   "branch": "mode === 'python'",
-                  "line": 351,
+                  "line": 365,
                   "name": "assertSafePath",
                   "target": {
                     "file": "src/cards.ts"
@@ -914,7 +924,7 @@
           ]
         },
         {
-          "hash": "26d2ab17504d397942ef5631d19b2a79700ffd45c3e59c5f21d180b61215eb48",
+          "hash": "fb3a4bdf9f44545bfa044c91527ee3864a7388b6a02b0f6b3782699c42a09b48",
           "importOrder": [
             "src/cards.ts",
             "src/cli-transport.ts",
@@ -1001,95 +1011,95 @@
             {
               "in": "assertWithinBudget",
               "kind": "throw",
-              "line": 122
+              "line": 123
             },
             {
               "in": "assertWithinBudget",
               "kind": "throw",
-              "line": 132
+              "line": 133
             },
             {
               "in": "readUsage",
               "kind": "throw",
-              "line": 145
+              "line": 146
             },
             {
               "in": "listSessions",
               "kind": "throw",
-              "line": 163
+              "line": 164
             },
             {
-              "in": "preflightBeforeProvision",
+              "in": "assertUsageWithinLimits",
               "kind": "throw",
-              "line": 184
+              "line": 179
             },
             {
-              "in": "preflightBeforeProvision",
+              "in": "assertUsageWithinLimits",
               "kind": "throw",
-              "line": 195
+              "line": 190
             },
             {
               "in": "ensureSession",
               "kind": "throw",
-              "line": 240
+              "line": 271
             },
             {
               "in": "provisionOwnedSession",
               "kind": "throw",
-              "line": 284
+              "line": 320
             },
             {
               "in": "provisionOwnedSession",
               "kind": "throw",
-              "line": 294
+              "line": 330
             },
             {
               "in": "provisionOwnedSession",
               "kind": "throw",
-              "line": 308
+              "line": 344
             },
             {
               "in": "execPython",
               "kind": "throw",
-              "line": 334
+              "line": 370
             },
             {
               "in": "execPythonJson",
               "kind": "throw",
-              "line": 374
+              "line": 410
             },
             {
               "in": "execPythonJson",
               "kind": "throw",
-              "line": 384
+              "line": 420
             },
             {
               "in": "execPythonJson",
               "kind": "catch",
-              "line": 394
+              "line": 430
             },
             {
               "in": "execPythonJson",
               "kind": "throw",
-              "line": 395
+              "line": 431
             },
             {
               "in": "uploadFile",
               "kind": "throw",
-              "line": 461
+              "line": 497
             },
             {
               "in": "downloadFile",
               "kind": "throw",
-              "line": 487
+              "line": 523
             },
             {
               "in": "stopSession",
               "kind": "catch",
-              "line": 522
+              "line": 558
             }
           ],
-          "hash": "b67b7dca704b0bdb83d7b9ff531be12d8f781ad95f40414ba805375e6d681921",
+          "hash": "85bcd968cefbd068093a4c4a6c43ce313c577305ae1d887fe9c2ee579c6db1a4",
           "importsFiles": [
             "src/cards.ts",
             "src/cli-transport.ts",
@@ -1101,7 +1111,7 @@
             {
               "calls": [
                 {
-                  "line": 47,
+                  "line": 48,
                   "name": "isValidCard",
                   "target": {
                     "file": "src/cards.ts"
@@ -1123,46 +1133,116 @@
           "failurePaths": [
             {
               "in": "loadResumedOutcomes",
+              "kind": "catch",
+              "line": 48
+            },
+            {
+              "in": "loadResumedOutcomes",
               "kind": "throw",
-              "line": 44
+              "line": 52
+            },
+            {
+              "in": "loadResumedOutcomes",
+              "kind": "throw",
+              "line": 59
+            },
+            {
+              "in": "loadResumedOutcomes",
+              "kind": "throw",
+              "line": 76
             },
             {
               "in": "loadResumedOutcomes",
               "kind": "catch",
-              "line": 60
+              "line": 97
             },
             {
-              "in": "appendCheckpointRecord",
+              "in": "ensureHandle",
               "kind": "catch",
-              "line": 73
+              "line": 150
+            },
+            {
+              "in": "ensureHandle",
+              "kind": "catch",
+              "line": 163
+            },
+            {
+              "in": "ensureHandle",
+              "kind": "throw",
+              "line": 165
+            },
+            {
+              "in": "drain",
+              "kind": "throw",
+              "line": 185
+            },
+            {
+              "in": "drain",
+              "kind": "catch",
+              "line": 192
             },
             {
               "in": "run",
               "kind": "catch",
-              "line": 198
+              "line": 324
             },
             {
               "in": "run",
               "kind": "throw",
-              "line": 222
+              "line": 333
+            },
+            {
+              "in": "startWorker",
+              "kind": "throw",
+              "line": 346
+            },
+            {
+              "in": "startWorker",
+              "kind": "catch",
+              "line": 373
+            },
+            {
+              "in": "startWorker",
+              "kind": "throw",
+              "line": 375
+            },
+            {
+              "in": "startWorker",
+              "kind": "catch",
+              "line": 379
+            },
+            {
+              "in": "startWorker",
+              "kind": "throw",
+              "line": 389
+            },
+            {
+              "in": "run",
+              "kind": "throw",
+              "line": 440
+            },
+            {
+              "in": "run",
+              "kind": "throw",
+              "line": 442
             },
             {
               "in": "runWorkerLoop",
               "kind": "catch",
-              "line": 277
+              "line": 503
             },
             {
               "in": "runWorkerLoop",
               "kind": "throw",
-              "line": 286
+              "line": 512
             },
             {
               "in": "runWorkerLoop",
               "kind": "catch",
-              "line": 312
+              "line": 536
             }
           ],
-          "hash": "871bc75cca05a9a0c90c0754381a13db7e2428abf34b6806185f5c71dfc1e52a",
+          "hash": "f2adbe1761af9633abf5d90bfd73e6de8828290520f42a5149de7278462bb8ef",
           "importsFiles": [
             "src/cards.ts",
             "src/ollama.ts",
@@ -1173,7 +1253,7 @@
           "path": "src/shard-pool.ts"
         },
         {
-          "hash": "ced7924c47bd17ce43722bb0807385c1f6fdcf32a8e321fc1b99936664d409f4",
+          "hash": "0ad3c4b02f80923bee9240a3cc9e8fad45affb108eddf00993ecd154dd15d01b",
           "importsFiles": [
             "src/ollama.ts",
             "src/session-manager.ts"
@@ -1189,20 +1269,20 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 8,
+          "reads": 6,
           "where": [
             "caller"
           ],
           "writes": 5
         }
       ],
-      "outsideReads": 8,
+      "outsideReads": 6,
       "outsideWrites": 5,
       "role": "code",
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 6,
+      "testedBy": 7,
       "unresolvedSites": 0
     },
     {
@@ -1406,6 +1486,46 @@
             }
           ],
           "path": "tests/shard-pool.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "1d13dd92c89af886999a588fc40dd74803bf63deb6ce5d2d456d0a273e1d874a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "names": [
+            "src/shard-pool.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/stitch-perf.test.ts",
           "testFramework": "vitest"
         },
         {
@@ -1697,7 +1817,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 7
+          "files": 8
         }
       ],
       "readers": [],
@@ -1762,7 +1882,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 7,
+          "files": 8,
           "job": "verify",
           "junit": true,
           "runner": "vitest",
@@ -2518,7 +2638,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 7
+          "files": 8
         }
       ],
       "readers": [],
@@ -2597,7 +2717,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 7,
+          "files": 8,
           "job": "verify",
           "runner": "vitest",
           "step": "6",
@@ -2791,10 +2911,10 @@
       "to": "src"
     }
   ],
-  "engine": "1.29.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "02827d0e1a97222af7194fc704ada0ca93cc4b06",
-    "tracked": 58
+    "commit": "4f0ebeccf84fb5494d6d9358e7f3305e32fa757a",
+    "tracked": 59
   },
   "landings": [
     {
@@ -2925,6 +3045,18 @@
         }
       ],
       "target": "src/index.ts",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/stitch-perf.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "src/shard-pool.ts",
       "writers": []
     },
     {
@@ -3119,6 +3251,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 7,
+  "testFiles": 8,
   "unassigned": []
 }

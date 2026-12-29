@@ -67,6 +67,7 @@ export {
   type OllamaOptions,
   type OllamaRunningModel,
   type ProvisionOptions,
+  type SessionPreflightSnapshot,
   type ShardItem,
   type ShardItemOutcome,
   type ShardPoolOptions,
