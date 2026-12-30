@@ -22,9 +22,10 @@ All `ColabComputeError` messages/hints, captured CLI stderr, JSONL checkpoint li
 
 - `colab-runtime-proxy-token=...`
 - `access_token=...` and `refresh_token=...`
+- Google OAuth tokens (`ya29....`, `1//...`)
 - `Authorization: Bearer ...` headers
 - Google API keys (`AIza...`)
-- Hugging Face tokens (`hf_...`)
+- Hugging Face tokens (`hf_...`) and `HF_TOKEN=...` assignments
 - GitHub classic & fine-grained PATs (`ghp_...`, `gho_...`, `ghs_...`, `github_pat_...`)
 - npm tokens (`npm_...`)
 - Raw 3-part base64url JWTs (`eyJ...`)

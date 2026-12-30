@@ -125,9 +125,11 @@ colab-compute shard --input tasks.jsonl --out results.jsonl --checkpoint ckpt.js
 | :--- | :---: | ---: | :---: | :---: | :--- | ---: | ---: |
 | **`T4`** *(default)* | GPU | `16 GB` | `fp16` *(no BF16)* | `2` | `standard`, `high-mem` | `1.07` | `14B` |
 | `L4` | GPU | `24 GB` | `bf16` | `3` | `standard` only | `1.00` | `24B` |
-| `A100` | GPU | `40/80 GB` | `bf16` | `3` | `standard`, `high-mem` | `5.30` | `32B` |
+| `A100` | GPU | `40 GB` | `bf16` | `3` | `standard`, `high-mem` | `1.00` | `32B` |
+| `A100_80GB` | GPU | `80 GB` | `bf16` | `3` | `high-mem` only | `1.00` | `70B` |
 | `G4` | GPU | `96 GB` | `bf16` | `3` | `standard` only | `10.05` | `72B` |
-| `V5E1` / `V6E1` | TPU | `16/32 GB` | `bf16` | `1` each | `standard` only | `1.50` / `2.50` | — |
+| `V5E1` / `V6E1` | GPU (TPU) | `16/32 GB` | `bf16` | `1` each | `standard` only | `1.00` | — |
+| `H100` *(unavailable)* | GPU | `80 GB` | `bf16` | `0` | `standard`, `high-mem` | `1.00` | — |
 | `CPU` | CPU | — | `fp32` | `5` | `high-mem` only | `0.26` | `3B` |
 
 ## Documentation

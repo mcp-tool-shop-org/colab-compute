@@ -57,6 +57,18 @@ describe('cards, shape guards, parsers, and secret scrubbing', () => {
       resolvedShape: 'high-mem',
     });
     expect(resolveCardShape('A100', 'high-mem')).toBe('high-mem');
+    expect(resolveCardShape('A100_80GB', 'standard')).toBe('high-mem');
+    expect(COLAB_CARDS.A100.minRateCuPerHr).toBe(1.0);
+    expect(COLAB_CARDS.A100_80GB.minRateCuPerHr).toBe(1.0);
+    expect(COLAB_CARDS.A100_80GB.available).toBe(true);
+    expect(COLAB_CARDS.V5E1.cardClass).toBe('gpu');
+    expect(COLAB_CARDS.V5E1.minRateCuPerHr).toBe(1.0);
+    expect(COLAB_CARDS.V6E1.cardClass).toBe('gpu');
+    expect(COLAB_CARDS.V6E1.minRateCuPerHr).toBe(1.0);
+    expect(COLAB_CARDS.H100.available).toBe(false);
+    expect(COLAB_CARDS.H100.poolCeiling).toBe(0);
+    expect(parseCardChain('A100-80GB, a100 40gb')).toEqual(['A100_80GB', 'A100']);
+    expect(() => buildNewSessionArgs('s6', 'H100', 'standard')).toThrow(/unavailable/i);
   });
 
   it('clamps worker count to pool ceiling on single-pool and supports explicit multi-pool chains', () => {
@@ -124,20 +136,30 @@ describe('cards, shape guards, parsers, and secret scrubbing', () => {
     const dirty = [
       'url=https://gpu.colab.google/x?colab-runtime-proxy-token=tok_secret_123&a=1',
       'access_token=ya29.secret_oauth',
+      'refresh_token=1//0gRefreshSecretToken1234567890',
+      'raw_ya29=ya29.a0ARrdaM_secret_oauth_token_value',
+      'raw_ref=1//04RawGoogleRefreshToken987654',
+      'HF_TOKEN=hf_env_secret_value_1234567890',
       'Authorization: Bearer abc.def.ghi',
       'key=AIzaSyDummySecretKey1234567890abcd',
       'hf=hf_abcdefghijklmnop1234567890',
       'gh=ghp_1234567890abcdefghij1234567890',
+      'github_pat=github_pat_1234567890abcdefghij1234567890',
       'npm=npm_1234567890abcdefghij1234567890',
       'jwt=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
     ].join('\n');
     const clean = scrubColabSecrets(dirty);
     expect(clean).not.toContain('tok_secret_123');
     expect(clean).not.toContain('ya29.secret_oauth');
+    expect(clean).not.toContain('0gRefreshSecretToken');
+    expect(clean).not.toContain('a0ARrdaM_secret_oauth_token_value');
+    expect(clean).not.toContain('04RawGoogleRefreshToken');
+    expect(clean).not.toContain('hf_env_secret_value');
     expect(clean).not.toContain('abc.def.ghi');
     expect(clean).not.toContain('DummySecretKey');
     expect(clean).not.toContain('hf_abcdefgh');
     expect(clean).not.toContain('ghp_123456');
+    expect(clean).not.toContain('github_pat_123456');
     expect(clean).not.toContain('npm_123456');
     expect(clean).not.toContain('SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV');
   });

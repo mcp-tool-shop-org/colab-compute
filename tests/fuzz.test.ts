@@ -41,8 +41,9 @@ describe('property-based fuzz tests (fast-check)', () => {
     );
   });
 
-  it('buildNewSessionArgs never emits --high-mem on Standard-only cards', () => {
-    const cardArb = fc.constantFrom(...COLAB_CARDS_LIST);
+  it('buildNewSessionArgs never emits --high-mem on Standard-only cards and rejects unavailable cards', () => {
+    const availableCards = COLAB_CARDS_LIST.filter((c) => COLAB_CARDS[c].available);
+    const cardArb = fc.constantFrom(...availableCards);
     const shapeArb = fc.constantFrom('standard' as const, 'high-mem' as const);
     fc.assert(
       fc.property(cardArb, shapeArb, (card, shape) => {
@@ -54,6 +55,7 @@ describe('property-based fuzz tests (fast-check)', () => {
         }
       }),
     );
+    expect(() => buildNewSessionArgs('fuzz-vm', 'H100', 'standard')).toThrow(/unavailable/i);
   });
 
   it('parsers never throw on arbitrary strings and validateSessionName always rejects leading dashes', () => {
