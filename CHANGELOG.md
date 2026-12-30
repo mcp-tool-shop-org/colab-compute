@@ -2,6 +2,12 @@
 
 All notable changes to `@mcptoolshop/colab-compute` are documented here.
 
+## [0.2.2] - 2026-12-29
+
+### Fixed
+- **Hardware catalog & secret-redaction parity with colab-runner (src/types.ts, src/cards.ts, src/session-manager.ts, src/secrets.ts, [#6](https://github.com/mcp-tool-shop-org/colab-compute/pull/6)):** Added A100_80GB, H100 (vailable: false, rejected with CAPACITY_UNAVAILABLE), CARD_ALIASES, aligned minRateCuPerHr and V5E1/V6E1 card class, and expanded secret redaction for HF_TOKEN=, Google OAuth ya29./1//, and shorter JWT segments.
+- **CI built-site accessibility gate & Pages trigger hygiene (.github/workflows/ci.yml, .github/workflows/pages.yml, 	ests/site-a11y.test.ts, [#6](https://github.com/mcp-tool-shop-org/colab-compute/pull/6)):** Enforced built-HTML accessibility assertions in CI via REQUIRE_SITE_DIST=1 and expanded Pages push triggers to include package.json, package-lock.json, and CHANGELOG.md.
+
 ## [0.2.1] - 2026-12-29
 
 ### Performance
