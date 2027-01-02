@@ -43,40 +43,53 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 0,
       "assigned": 0,
-      "changed": 6,
+      "changed": 28,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "package.json is now also read by tests/site-a11y.test.ts.",
+        "kind": "door",
+        "sentence": "CI now also runs tests/site-a11y.test.ts.",
         "subjects": [
-          "package.json",
+          ".github/workflows/ci.yml",
           "tests/site-a11y.test.ts"
         ]
       },
       {
-        "kind": "landing",
-        "sentence": "site/ is now read by tests/site-a11y.test.ts.",
+        "kind": "door",
+        "sentence": "Deploy site to GitHub Pages's push trigger now also names `CHANGELOG.md`, `package-lock.json` and `package.json`.",
         "subjects": [
-          "site/",
-          "tests/site-a11y.test.ts"
+          ".github/workflows/pages.yml"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/cli.ts, `runCli` gained a step, `installProcessCleanupHooks`, before `chat`.",
+        "subjects": [
+          "src/cli.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/cli.ts, `runCli` lost a step, `assertSafePath`.",
+        "subjects": [
+          "src/cli.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "3 files added and 6 changed content, across 2 parts.",
+        "sentence": "28 files changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "4f0ebeccf84fb5494d6d9358e7f3305e32fa757a",
-      "generatedAt": "2026-12-29T20:11:52.359Z"
+      "commit": "06d8c0bb152dafed5615c155d2749ee5e78f671f",
+      "generatedAt": "2026-12-29T20:13:43.569Z"
     },
     "unchanged": false
   },
@@ -85,7 +98,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "06d8c0bb152dafed5615c155d2749ee5e78f671f",
+  "commit": "ec67581806cc85487f707e367a810ac6fadea185",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (21 files), Astro (3), JavaScript (3) and CSS (2). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
   "doors": [
@@ -248,7 +261,7 @@
       ],
       "stages": [],
       "triggers": [
-        "on a push to main touching 2 paths",
+        "on a push to main touching 5 paths",
         "or by hand"
       ]
     },
@@ -382,9 +395,9 @@
       "to": "src"
     }
   ],
-  "engine": "1.28.0",
+  "engine": "1.29.0",
   "generated": [],
-  "generatedAt": "2026-12-29T20:13:43.569Z",
+  "generatedAt": "2027-01-02T08:50:12.489Z",
   "limits": [
     "1 write uses a path built at run time and is not named here.",
     "5 writes and 6 reads go to a path their caller passes, not to this repository.",
@@ -403,117 +416,7 @@
   "parts": 6,
   "readers": [],
   "repo": "mcp-tool-shop-org/colab-compute",
-  "sequences": [
-    {
-      "alternatives": [
-        {
-          "steps": [
-            {
-              "name": "readUsage",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`readUsage`",
-              "receiver": "ColabSessionManager"
-            }
-          ],
-          "when": "parsed.command === 'usage'"
-        },
-        {
-          "steps": [
-            {
-              "name": "readUsage",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`readUsage`",
-              "receiver": "ColabSessionManager"
-            },
-            {
-              "name": "listSessions",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`listSessions`",
-              "receiver": "ColabSessionManager"
-            }
-          ],
-          "when": "parsed.command === 'doctor'"
-        },
-        {
-          "steps": [
-            {
-              "name": "probe",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`probe`",
-              "receiver": "ColabOllamaClient"
-            }
-          ],
-          "when": "parsed.command === 'probe'"
-        },
-        {
-          "steps": [
-            {
-              "name": "stopSession",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`stopSession`",
-              "receiver": "ColabSessionManager"
-            }
-          ],
-          "when": "parsed.command === 'stop'"
-        },
-        {
-          "steps": [
-            {
-              "name": "assertSafePath",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`assertSafePath`"
-            }
-          ],
-          "when": "parsed.command === 'shard'"
-        },
-        {
-          "steps": [
-            {
-              "name": "assertSafePath",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`assertSafePath`"
-            }
-          ],
-          "when": "mode === 'python'"
-        }
-      ],
-      "entry": "runCli",
-      "file": "src/cli.ts",
-      "inner": [],
-      "part": "src",
-      "partLabel": "src",
-      "phrase": "`runCli`",
-      "steps": [
-        {
-          "name": "parseCardChain",
-          "part": "src",
-          "partLabel": "src",
-          "phrase": "`parseCardChain`"
-        },
-        {
-          "count": 3,
-          "name": null,
-          "part": "src",
-          "partLabel": "src",
-          "phrase": "`ollama.ts`"
-        },
-        {
-          "name": "stopAllOwned",
-          "part": "src",
-          "partLabel": "src",
-          "phrase": "`stopAllOwned`",
-          "receiver": "ColabSessionManager"
-        }
-      ]
-    }
-  ],
+  "sequences": [],
   "startBeside": [
     {
       "files": [

@@ -1,23 +1,25 @@
 # colab-compute: how it works
 
-Mapped at 2026-12-29 from commit 06d8c0b by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit ec67581 by Atlas 1.29.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (21 files), Astro (3), JavaScript (3) and CSS (2). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.
 
-## What changed since 2026-12-29 (4f0ebec)
+## What changed since 2026-12-29 (06d8c0b)
 
-- package.json is now also read by tests/site-a11y.test.ts.
-- site/ is now read by tests/site-a11y.test.ts.
-- 3 files added and 6 changed content, across 2 parts.
+- CI now also runs tests/site-a11y.test.ts.
+- Deploy site to GitHub Pages's push trigger now also names `CHANGELOG.md`, `package-lock.json` and `package.json`.
+- In src/cli.ts, `runCli` gained a step, `installProcessCleanupHooks`, before `chat`.
+- In src/cli.ts, `runCli` lost a step, `assertSafePath`.
+- 28 files changed content, across 5 parts.
 
 ## What comes in
 
 1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scripts/check-pack.mjs, src/cli.ts, site/astro.config.mjs and 11 more; builds src/.
 2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs and tests/; builds src/.
 3. **Fuzz.** On a schedule (`23 7 * * 2`), Tuesday at 07:23 UTC; or by hand. Runs tests/fuzz.test.ts.
-4. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
+4. **Deploy site to GitHub Pages.** On a push to main touching 5 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 5. **CodeQL.** On a pull request to main; on a push to main; on a schedule (`17 6 * * 1`), Monday at 06:17 UTC. Runs no file this map can see.
 6. **Dependency Review.** On a pull request to main. Runs no file this map can see.
 7. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a push to main; on a schedule (`41 5 * * 3`), Wednesday at 05:41 UTC. Runs no file this map can see.
@@ -27,11 +29,6 @@ Mapped at 2026-12-29 from commit 06d8c0b by Atlas 1.28.0.
 ## What happens through CI
 
 1. The workflow runs scripts/check-pack.mjs in scripts, site/astro.config.mjs and site/src/ in site, src/cli.ts in src, and tests/ in tests; it builds src/ in src.
-   1. Inside src/cli.ts, `runCli` does, in order: `parseCardChain`, `ollama.ts` (3 steps) and `stopAllOwned` (ColabSessionManager).
-   2. Or, when `parsed.command === 'usage'`, `runCli` does `readUsage` (ColabSessionManager) instead.
-   3. Or, when `parsed.command === 'doctor'`, `runCli` does `readUsage` (ColabSessionManager) and `listSessions` (ColabSessionManager) instead.
-   4. Or, when `parsed.command === 'probe'`, `runCli` does `probe` (ColabOllamaClient) instead.
-   5. `runCli` returns early 3 more ways.
 2. It uploads coverage to Codecov.
 3. It scans for secrets with TruffleHog.
 
