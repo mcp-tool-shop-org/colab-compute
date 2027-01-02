@@ -294,6 +294,10 @@ describe('colab-compute CLI', () => {
     expect(isDirectMainModule(targetUrl, '')).toBe(false);
     expect(isDirectMainModule(targetUrl, targetFile)).toBe(true);
     expect(isDirectMainModule(targetUrl, join(dir, 'nonexistent.js'))).toBe(false);
+    if (process.platform === 'win32') {
+      expect(isDirectMainModule(targetUrl, targetFile.toUpperCase())).toBe(true);
+      expect(isDirectMainModule(targetUrl, targetFile.replace(/\\/g, '/'))).toBe(true);
+    }
 
     const linkPath = join(dir, 'colab-compute-bin');
     let symlinkCreated = false;

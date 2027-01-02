@@ -15,17 +15,23 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify (Node ${{ matrix.node }})
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os == 'ubuntu-latest' && format('Verify (Node {0})', matrix.node) || format('Verify ({0}, Node {1})', matrix.os, matrix.node) }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         node: [22, 24]
+        exclude:
+          - os: macos-latest
+            node: 24
+          - os: windows-latest
+            node: 24
     env:
-      COVERAGE_LEG: ${{ matrix.node == 22 && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
+      COVERAGE_LEG: ${{ matrix.os == 'ubuntu-latest' && matrix.node == 22 && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,7 +41,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - name: Atlas boundary check
-        if: matrix.node == 22
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npx --yes @dogfood-lab/atlas@1.29.0 check
       - run: npm ci
       - run: npm run typecheck
@@ -45,6 +51,7 @@ jobs:
       - run: npm run build
       - run: npm run pack:check
       - name: Real CLI & POSIX symlink smoke check
+        if: runner.os != 'Windows'
         run: |
           node dist/cli.js --version
           node dist/cli.js cards --json > /dev/null
@@ -52,6 +59,14 @@ jobs:
           chmod +x "$PWD/dist/cli.js"
           /tmp/colab-compute --version
           /tmp/colab-compute cards > /dev/null
+      - name: Real CLI smoke check (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          node dist/cli.js --version
+          node dist/cli.js cards --json | Out-Null
+          node dist/cli.js cards | Out-Null
       - name: Save coverage for Codecov
         if: ${{ env.COVERAGE_LEG == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

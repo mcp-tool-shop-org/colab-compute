@@ -43,53 +43,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 1,
       "assigned": 0,
-      "changed": 28,
+      "changed": 3,
       "moved": 0,
-      "parts": 5,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs tests/site-a11y.test.ts.",
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now read by tests/ci-workflow.test.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "tests/site-a11y.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Deploy site to GitHub Pages's push trigger now also names `CHANGELOG.md`, `package-lock.json` and `package.json`.",
-        "subjects": [
-          ".github/workflows/pages.yml"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `runCli` gained a step, `installProcessCleanupHooks`, before `chat`.",
-        "subjects": [
-          "src/cli.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/cli.ts, `runCli` lost a step, `assertSafePath`.",
-        "subjects": [
-          "src/cli.ts"
+          "tests/ci-workflow.test.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "28 files changed content, across 5 parts.",
+        "sentence": "1 file added and 3 changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "06d8c0bb152dafed5615c155d2749ee5e78f671f",
-      "generatedAt": "2026-12-29T20:13:43.569Z"
+      "commit": "ec67581806cc85487f707e367a810ac6fadea185",
+      "generatedAt": "2027-01-02T08:50:12.489Z"
     },
     "unchanged": false
   },
@@ -98,9 +77,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "ec67581806cc85487f707e367a810ac6fadea185",
+  "commit": "23f4e987653aa1357e4ff8a3b6b8a98bd811dc6e",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (21 files), Astro (3), JavaScript (3) and CSS (2). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
+  "derived": "6 parts, mostly TypeScript (22 files), Astro (3), JavaScript (3) and CSS (2). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.",
   "doors": [
     {
       "builds": [
@@ -133,7 +112,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         }
       ],
       "runs": [
@@ -144,7 +123,7 @@
         "tests/"
       ],
       "runsCount": 5,
-      "runsMore": 11,
+      "runsMore": 12,
       "sends": [
         "uploads coverage to Codecov",
         "scans for secrets with TruffleHog"
@@ -182,7 +161,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         }
       ],
       "runs": [
@@ -395,9 +374,9 @@
       "to": "src"
     }
   ],
-  "engine": "1.29.0",
+  "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T08:50:12.489Z",
+  "generatedAt": "2027-01-02T13:19:46.582Z",
   "limits": [
     "1 write uses a path built at run time and is not named here.",
     "5 writes and 6 reads go to a path their caller passes, not to this repository.",
@@ -437,7 +416,7 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 9,
+  "testFiles": 10,
   "testedBy": {
     "src": 7
   },
