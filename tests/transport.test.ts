@@ -74,4 +74,25 @@ describe('createDefaultColabExecutor real subprocess transport', () => {
       }),
     ).rejects.toMatchObject({ code: 'EXEC_FAILED', retryable: true });
   });
+
+  it('honors COLAB_COMPUTE_BIN override and rejects cleanly when configured binary is missing', async () => {
+    const prev = process.env.COLAB_COMPUTE_BIN;
+    try {
+      process.env.COLAB_COMPUTE_BIN = process.execPath;
+      const envExec = createDefaultColabExecutor();
+      const res = await envExec(['-e', 'process.stdout.write("ENV_OK")'], { timeoutMs: 10_000 });
+      expect(res.code).toBe(0);
+      expect(res.stdout).toBe('ENV_OK');
+
+      process.env.COLAB_COMPUTE_BIN = 'definitely-nonexistent-env-colab-bin-999';
+      const missingEnvExec = createDefaultColabExecutor();
+      await expect(missingEnvExec(['usage'])).rejects.toMatchObject({ code: 'CLI_NOT_FOUND' });
+    } finally {
+      if (prev === undefined) {
+        delete process.env.COLAB_COMPUTE_BIN;
+      } else {
+        process.env.COLAB_COMPUTE_BIN = prev;
+      }
+    }
+  });
 });

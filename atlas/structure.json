@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "fbb494fc4fba6d937360c2af0fa90f3dd59217d868b4f3d35e052ab04559b0ff",
+          "hash": "a3e0cb40a1febe4d260d261d133671ddd93237d66d4e0479ff0039494f3bd85b",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -1527,7 +1527,38 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "301d50c177bbdf08d4eb00f9a54df4a104e68a088935988b0c146354c3dfbdd7",
+          "hash": "0486cbab87f7bbc58f3bba5434323410b6d018aae41ad97457d79691a20ec700",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/ci-workflow.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "114cc08fcc772e08c5b515d7992ea8def9e5d9cb0ec3ce7b9b9080ca87fe26a4",
           "importNames": [
             {
               "form": "import",
@@ -1762,7 +1793,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "0c8d010a692bd311b9fba9bdf193d8324c01c5eb5460ae907b1551142d41bcdb",
+          "hash": "07282e5c836fe8b59f39511ee7b2672dd814c40bec909bb624e3eed08939d345",
           "importNames": [
             {
               "form": "import",
@@ -1913,6 +1944,15 @@
         },
         {
           "dir": "",
+          "job": "verify",
+          "programs": [
+            "Out-Null",
+            "node"
+          ],
+          "step": "Real CLI smoke check (Windows)"
+        },
+        {
+          "dir": "",
           "job": "security-and-site",
           "programs": [
             "npm"
@@ -1959,6 +1999,24 @@
                 "cpu": "x64",
                 "libc": "glibc",
                 "os": "linux"
+              }
+            },
+            {
+              "labels": [
+                "macos-latest"
+              ],
+              "platform": {
+                "cpu": "arm64",
+                "os": "darwin"
+              }
+            },
+            {
+              "labels": [
+                "windows-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "os": "win32"
               }
             }
           ],
@@ -2058,7 +2116,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         }
       ],
       "readers": [],
@@ -2130,7 +2188,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 9,
+          "files": 10,
           "job": "verify",
           "junit": true,
           "runner": "vitest",
@@ -2896,7 +2954,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         }
       ],
       "readers": [],
@@ -2975,7 +3033,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 9,
+          "files": 10,
           "job": "verify",
           "runner": "vitest",
           "step": "6",
@@ -3169,12 +3227,24 @@
       "to": "src"
     }
   ],
-  "engine": "1.29.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "ec67581806cc85487f707e367a810ac6fadea185",
-    "tracked": 62
+    "commit": "23f4e987653aa1357e4ff8a3b6b8a98bd811dc6e",
+    "tracked": 63
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": "tests/ci-workflow.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": ".github/workflows/ci.yml",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -3533,6 +3603,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 9,
+  "testFiles": 10,
   "unassigned": []
 }

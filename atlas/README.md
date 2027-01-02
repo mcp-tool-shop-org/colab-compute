@@ -1,22 +1,19 @@
 # colab-compute: how it works
 
-Mapped at 2027-01-02 from commit ec67581 by Atlas 1.29.0.
+Mapped at 2027-01-02 from commit 23f4e98 by Atlas 1.28.0.
 
 ## What this is
 
-6 parts, mostly TypeScript (21 files), Astro (3), JavaScript (3) and CSS (2). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.
+6 parts, mostly TypeScript (22 files), Astro (3), JavaScript (3) and CSS (2). Work enters through 9 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run colab-compute. People import @mcptoolshop/colab-compute.
 
-## What changed since 2026-12-29 (06d8c0b)
+## What changed since 2027-01-02 (ec67581)
 
-- CI now also runs tests/site-a11y.test.ts.
-- Deploy site to GitHub Pages's push trigger now also names `CHANGELOG.md`, `package-lock.json` and `package.json`.
-- In src/cli.ts, `runCli` gained a step, `installProcessCleanupHooks`, before `chat`.
-- In src/cli.ts, `runCli` lost a step, `assertSafePath`.
-- 28 files changed content, across 5 parts.
+- .github/workflows/ci.yml is now read by tests/ci-workflow.test.ts.
+- 1 file added and 3 changed content, across 2 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scripts/check-pack.mjs, src/cli.ts, site/astro.config.mjs and 11 more; builds src/.
+1. **CI.** On a pull request to main; on a push to main; or by hand. Runs scripts/check-pack.mjs, src/cli.ts, site/astro.config.mjs and 12 more; builds src/.
 2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs scripts/check-pack.mjs and tests/; builds src/.
 3. **Fuzz.** On a schedule (`23 7 * * 2`), Tuesday at 07:23 UTC; or by hand. Runs tests/fuzz.test.ts.
 4. **Deploy site to GitHub Pages.** On a push to main touching 5 paths; or by hand. Runs site/astro.config.mjs and site/src/.
