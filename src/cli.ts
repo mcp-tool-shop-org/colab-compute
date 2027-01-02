@@ -15,7 +15,7 @@ import { ColabOllamaClient, DEFAULT_COLAB_OLLAMA_MODEL } from './ollama.js';
 import { ColabComputeError, scrubColabSecrets } from './secrets.js';
 import { ColabSessionManager } from './session-manager.js';
 import { runShardedOllamaBatch, runShardedPythonBatch, type ShardedOllamaTask } from './shard-pool.js';
-import type { CardShape, ColabExecutor, ShardItem } from './types.js';
+import type { CardShape, ColabCard, ColabExecutor, ShardItem, ShardRunSummary } from './types.js';
 
 function readPackageVersion(): string {
   try {
@@ -131,6 +131,218 @@ async function writeSecureOutputFile(filePath: string, content: string): Promise
     await unlink(tmpPath).catch(() => undefined);
     throw err;
   }
+}
+
+function readSafeInputText(filePath: string, label: string): string {
+  try {
+    return readFileSync(filePath, 'utf8');
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new ColabComputeError(
+      'INVALID_INPUT',
+      `Failed to read ${label} file "${filePath}": ${detail}`,
+      `Verify the ${label} file exists and is readable.`,
+    );
+  }
+}
+
+function readSafeJsonlObjects(filePath: string, label: string): Array<Record<string, unknown>> {
+  const raw = readSafeInputText(filePath, label);
+  const rows: Array<Record<string, unknown>> = [];
+  const lines = raw.split(/\r?\n/);
+
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i]!.trim();
+    if (trimmed.length === 0) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new ColabComputeError(
+        'INVALID_INPUT',
+        `Malformed JSON in ${label} file "${filePath}" at line ${i + 1}: ${detail}`,
+        'Ensure each non-empty line is a valid JSON object.',
+      );
+    }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new ColabComputeError(
+        'INVALID_INPUT',
+        `Expected JSON object in ${label} file "${filePath}" at line ${i + 1}.`,
+        'Ensure each non-empty line is a JSON object (e.g. {"id":"1","prompt":"..."}).',
+      );
+    }
+    rows.push(parsed as Record<string, unknown>);
+  }
+  return rows;
+}
+
+async function runSingleOllamaCommand(params: {
+  command: 'chat' | 'generate' | 'embed';
+  parsed: ParsedArgs;
+  manager: ColabSessionManager;
+  session: string;
+  gpuChain: readonly ColabCard[];
+  shape: CardShape | undefined;
+  model: string;
+  asJson: boolean;
+  io: CliIo;
+}): Promise<number> {
+  const { command, parsed, manager, session, gpuChain, shape, model, asJson, io } = params;
+  const client = new ColabOllamaClient(manager, {
+    session,
+    cardChain: gpuChain,
+    shape,
+    defaultModel: model,
+  });
+  const ac = new AbortController();
+  const uninstallHooks = manager.installProcessCleanupHooks({
+    onSignal: (sig) => {
+      ac.abort(new ColabComputeError('ABORTED', `CLI ${command} interrupted by ${sig}.`));
+    },
+  });
+  try {
+    if (command === 'chat') {
+      const prompt = getStringFlag(parsed.flags, 'prompt') ?? parsed.positionals.join(' ');
+      if (!prompt) {
+        throw new ColabComputeError('INVALID_INPUT', 'chat requires --prompt "<text>".');
+      }
+      const system = getStringFlag(parsed.flags, 'system');
+      const messages = [
+        ...(system ? [{ role: 'system' as const, content: system }] : []),
+        { role: 'user' as const, content: prompt },
+      ];
+      const res = await client.chat({ model, messages, signal: ac.signal });
+      io.stdout(asJson ? `${JSON.stringify(res, null, 2)}\n` : `${res.content}\n`);
+    } else if (command === 'generate') {
+      const prompt = getStringFlag(parsed.flags, 'prompt') ?? parsed.positionals.join(' ');
+      if (!prompt) {
+        throw new ColabComputeError('INVALID_INPUT', 'generate requires --prompt "<text>".');
+      }
+      const system = getStringFlag(parsed.flags, 'system');
+      const res = await client.generate({ model, prompt, system, signal: ac.signal });
+      io.stdout(asJson ? `${JSON.stringify(res, null, 2)}\n` : `${res.response}\n`);
+    } else {
+      const inputText = getStringFlag(parsed.flags, 'input') ?? parsed.positionals.join(' ');
+      if (!inputText) {
+        throw new ColabComputeError('INVALID_INPUT', 'embed requires --input "<text>".');
+      }
+      const res = await client.embed({ model, input: inputText, signal: ac.signal });
+      io.stdout(`${JSON.stringify(res, null, 2)}\n`);
+    }
+    return 0;
+  } finally {
+    uninstallHooks();
+    await manager.stopAllOwned();
+  }
+}
+
+async function runShardCommand(params: {
+  parsed: ParsedArgs;
+  manager: ColabSessionManager;
+  session: string;
+  gpuChain: readonly ColabCard[];
+  shape: CardShape | undefined;
+  model: string;
+  io: CliIo;
+}): Promise<number> {
+  const { parsed, manager, session, gpuChain, shape, model, io } = params;
+  const rawInputPath = getStringFlag(parsed.flags, 'input');
+  if (!rawInputPath) {
+    throw new ColabComputeError('INVALID_INPUT', 'shard requires --input <tasks.jsonl>.');
+  }
+  const inputPath = assertSafePath(rawInputPath, 'input');
+  const mode = getStringFlag(parsed.flags, 'mode') ?? 'generate';
+  if (mode !== 'generate' && mode !== 'chat' && mode !== 'embed' && mode !== 'python') {
+    throw new ColabComputeError(
+      'INVALID_INPUT',
+      `Flag --mode must be generate, chat, embed, or python (got "${mode}").`,
+    );
+  }
+  const workers = getNumberFlag(parsed.flags, 'workers', { minExclusive: 0 }) ?? 2;
+  const dryRun = getBoolFlag(parsed.flags, 'dry-run');
+  const resume = getBoolFlag(parsed.flags, 'resume');
+  const rawCheckpoint = getStringFlag(parsed.flags, 'checkpoint');
+  const checkpointPath = rawCheckpoint !== undefined ? assertSafePath(rawCheckpoint, 'checkpoint') : undefined;
+  const rawOut = getStringFlag(parsed.flags, 'out');
+  const outPath = rawOut !== undefined ? assertSafePath(rawOut, 'output') : undefined;
+  const rows = readSafeJsonlObjects(inputPath, 'input');
+
+  let summary: ShardRunSummary<unknown>;
+  if (mode === 'python') {
+    const rawScriptPath = getStringFlag(parsed.flags, 'script');
+    if (!rawScriptPath) {
+      throw new ColabComputeError('INVALID_INPUT', 'shard --mode python requires --script <worker.py>.');
+    }
+    const scriptPath = assertSafePath(rawScriptPath, 'script');
+    const pythonBody = readSafeInputText(scriptPath, 'script');
+    const items: ShardItem<unknown>[] = rows.map((row, idx) => ({
+      id: typeof row.id === 'string' ? row.id : `item-${idx + 1}`,
+      payload: row.payload !== undefined ? row.payload : row,
+    }));
+    summary = await runShardedPythonBatch(manager, items, pythonBody, {
+      sessionPrefix: session,
+      maxWorkers: workers,
+      cardChain: gpuChain,
+      shape,
+      checkpointPath,
+      resume,
+      dryRun,
+    });
+  } else {
+    const ollamaItems: ShardItem<ShardedOllamaTask>[] = rows.map((row, idx) => {
+      const typed = row as {
+        id?: string;
+        prompt?: string;
+        system?: string;
+        messages?: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
+        input?: string | string[];
+        model?: string;
+      };
+      const id = typeof typed.id === 'string' ? typed.id : `item-${idx + 1}`;
+      const rowModel = typed.model ?? model;
+      if (mode === 'chat') {
+        const messages = typed.messages ?? [
+          ...(typed.system ? [{ role: 'system' as const, content: typed.system }] : []),
+          { role: 'user' as const, content: typed.prompt ?? '' },
+        ];
+        return { id, payload: { kind: 'chat', request: { model: rowModel, messages } } };
+      }
+      if (mode === 'embed') {
+        return {
+          id,
+          payload: { kind: 'embed', request: { model: rowModel, input: typed.input ?? typed.prompt ?? '' } },
+        };
+      }
+      return {
+        id,
+        payload: {
+          kind: 'generate',
+          request: { model: rowModel, prompt: typed.prompt ?? '', system: typed.system },
+        },
+      };
+    });
+
+    summary = await runShardedOllamaBatch(manager, ollamaItems, {
+      sessionPrefix: session,
+      maxWorkers: workers,
+      cardChain: gpuChain,
+      shape,
+      checkpointPath,
+      resume,
+      dryRun,
+      warmupModel: model,
+    });
+  }
+
+  if (outPath) {
+    await writeSecureOutputFile(
+      outPath,
+      summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
+    );
+  }
+  io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
+  return summary.failed === 0 && summary.stopReason !== 'no-workers' ? 0 : 1;
 }
 
 function getBoolFlag(flags: Map<string, string | boolean>, name: string): boolean {
@@ -291,157 +503,29 @@ export async function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): P
     }
 
     if (parsed.command === 'chat' || parsed.command === 'generate' || parsed.command === 'embed') {
-      const client = new ColabOllamaClient(manager, {
+      return await runSingleOllamaCommand({
+        command: parsed.command,
+        parsed,
+        manager,
         session,
-        cardChain: gpuChain,
+        gpuChain,
         shape,
-        defaultModel: model,
+        model,
+        asJson,
+        io,
       });
-      try {
-        if (parsed.command === 'chat') {
-          const prompt = getStringFlag(parsed.flags, 'prompt') ?? parsed.positionals.join(' ');
-          if (!prompt) {
-            throw new ColabComputeError('INVALID_INPUT', 'chat requires --prompt "<text>".');
-          }
-          const system = getStringFlag(parsed.flags, 'system');
-          const messages = [
-            ...(system ? [{ role: 'system' as const, content: system }] : []),
-            { role: 'user' as const, content: prompt },
-          ];
-          const res = await client.chat({ model, messages });
-          io.stdout(asJson ? `${JSON.stringify(res, null, 2)}\n` : `${res.content}\n`);
-        } else if (parsed.command === 'generate') {
-          const prompt = getStringFlag(parsed.flags, 'prompt') ?? parsed.positionals.join(' ');
-          if (!prompt) {
-            throw new ColabComputeError('INVALID_INPUT', 'generate requires --prompt "<text>".');
-          }
-          const system = getStringFlag(parsed.flags, 'system');
-          const res = await client.generate({ model, prompt, system });
-          io.stdout(asJson ? `${JSON.stringify(res, null, 2)}\n` : `${res.response}\n`);
-        } else {
-          const inputText = getStringFlag(parsed.flags, 'input') ?? parsed.positionals.join(' ');
-          if (!inputText) {
-            throw new ColabComputeError('INVALID_INPUT', 'embed requires --input "<text>".');
-          }
-          const res = await client.embed({ model, input: inputText });
-          io.stdout(`${JSON.stringify(res, null, 2)}\n`);
-        }
-        return 0;
-      } finally {
-        await manager.stopAllOwned();
-      }
     }
 
     if (parsed.command === 'shard') {
-      const rawInputPath = getStringFlag(parsed.flags, 'input');
-      if (!rawInputPath) {
-        throw new ColabComputeError('INVALID_INPUT', 'shard requires --input <tasks.jsonl>.');
-      }
-      const inputPath = assertSafePath(rawInputPath, 'input');
-      const mode = getStringFlag(parsed.flags, 'mode') ?? 'generate';
-      if (mode !== 'generate' && mode !== 'chat' && mode !== 'embed' && mode !== 'python') {
-        throw new ColabComputeError(
-          'INVALID_INPUT',
-          `Flag --mode must be generate, chat, embed, or python (got "${mode}").`,
-        );
-      }
-      const workers = getNumberFlag(parsed.flags, 'workers', { minExclusive: 0 }) ?? 2;
-      const dryRun = getBoolFlag(parsed.flags, 'dry-run');
-      const resume = getBoolFlag(parsed.flags, 'resume');
-      const rawCheckpoint = getStringFlag(parsed.flags, 'checkpoint');
-      const checkpointPath = rawCheckpoint !== undefined ? assertSafePath(rawCheckpoint, 'checkpoint') : undefined;
-      const rawOut = getStringFlag(parsed.flags, 'out');
-      const outPath = rawOut !== undefined ? assertSafePath(rawOut, 'output') : undefined;
-      const rawLines = readFileSync(inputPath, 'utf8')
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length > 0);
-
-      if (mode === 'python') {
-        const rawScriptPath = getStringFlag(parsed.flags, 'script');
-        if (!rawScriptPath) {
-          throw new ColabComputeError('INVALID_INPUT', 'shard --mode python requires --script <worker.py>.');
-        }
-        const scriptPath = assertSafePath(rawScriptPath, 'script');
-        const pythonBody = readFileSync(scriptPath, 'utf8');
-        const items: ShardItem<unknown>[] = rawLines.map((line, idx) => {
-          const parsedLine = JSON.parse(line) as { id?: string; payload?: unknown };
-          return {
-            id: typeof parsedLine.id === 'string' ? parsedLine.id : `item-${idx + 1}`,
-            payload: parsedLine.payload !== undefined ? parsedLine.payload : parsedLine,
-          };
-        });
-        const summary = await runShardedPythonBatch(manager, items, pythonBody, {
-          sessionPrefix: session,
-          maxWorkers: workers,
-          cardChain: gpuChain,
-          shape,
-          checkpointPath,
-          resume,
-          dryRun,
-        });
-        if (outPath) {
-          await writeSecureOutputFile(
-            outPath,
-            summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
-          );
-        }
-        io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
-        return summary.failed === 0 && summary.stopReason !== 'no-workers' ? 0 : 1;
-      }
-
-      const ollamaItems: ShardItem<ShardedOllamaTask>[] = rawLines.map((line, idx) => {
-        const row = JSON.parse(line) as {
-          id?: string;
-          prompt?: string;
-          system?: string;
-          messages?: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
-          input?: string | string[];
-          model?: string;
-        };
-        const id = typeof row.id === 'string' ? row.id : `item-${idx + 1}`;
-        const rowModel = row.model ?? model;
-        if (mode === 'chat') {
-          const messages = row.messages ?? [
-            ...(row.system ? [{ role: 'system' as const, content: row.system }] : []),
-            { role: 'user' as const, content: row.prompt ?? '' },
-          ];
-          return { id, payload: { kind: 'chat', request: { model: rowModel, messages } } };
-        }
-        if (mode === 'embed') {
-          return {
-            id,
-            payload: { kind: 'embed', request: { model: rowModel, input: row.input ?? row.prompt ?? '' } },
-          };
-        }
-        return {
-          id,
-          payload: {
-            kind: 'generate',
-            request: { model: rowModel, prompt: row.prompt ?? '', system: row.system },
-          },
-        };
-      });
-
-      const summary = await runShardedOllamaBatch(manager, ollamaItems, {
-        sessionPrefix: session,
-        maxWorkers: workers,
-        cardChain: gpuChain,
+      return await runShardCommand({
+        parsed,
+        manager,
+        session,
+        gpuChain,
         shape,
-        checkpointPath,
-        resume,
-        dryRun,
-        warmupModel: model,
+        model,
+        io,
       });
-
-      if (outPath) {
-        await writeSecureOutputFile(
-          outPath,
-          summary.outcomes.map((o) => scrubColabSecrets(JSON.stringify(o))).join('\n') + '\n',
-        );
-      }
-      io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
-      return summary.failed === 0 && summary.stopReason !== 'no-workers' ? 0 : 1;
     }
 
     io.stderr(`Unknown command "${parsed.command}". Run \`colab-compute --help\`.\n`);

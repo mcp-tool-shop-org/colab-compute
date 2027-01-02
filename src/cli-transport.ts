@@ -44,6 +44,7 @@ function spawnRaw(
     let stderr = '';
     let totalBytes = 0;
     let settled = false;
+    let stdinError: NodeJS.ErrnoException | null = null;
 
     const cleanup = (): void => {
       clearTimeout(timer);
@@ -104,6 +105,25 @@ function spawnRaw(
 
     opts.signal?.addEventListener('abort', onAbort, { once: true });
 
+    child.stdin.on('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EPIPE' || err.code === 'ERR_STREAM_DESTROYED' || err.code === 'EOF') {
+        stdinError = err;
+        return;
+      }
+      if (settled) return;
+      settled = true;
+      cleanup();
+      killChild();
+      reject(
+        new ColabComputeError(
+          'EXEC_FAILED',
+          `Failed writing stdin to colab CLI: ${err.message}`,
+          'Retry or verify the Colab session is still responsive.',
+          true,
+        ),
+      );
+    });
+
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
     child.stdout.on('data', (chunk: string) => {
@@ -134,8 +154,20 @@ function spawnRaw(
       if (settled) return;
       settled = true;
       cleanup();
+      const exitCode = code ?? 1;
+      if (stdinError && exitCode === 0) {
+        reject(
+          new ColabComputeError(
+            'EXEC_FAILED',
+            `Colab CLI closed stdin before consuming payload (${stdinError.code ?? stdinError.message}).`,
+            'Retry or verify the Colab session is still responsive.',
+            true,
+          ),
+        );
+        return;
+      }
       resolve({
-        code: code ?? 1,
+        code: exitCode,
         stdout,
         stderr: scrubColabSecrets(stderr),
       });

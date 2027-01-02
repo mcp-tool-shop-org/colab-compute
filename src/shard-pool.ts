@@ -218,8 +218,332 @@ class AsyncCheckpointWriter<R> {
   }
 }
 
+interface ShardSummaryInput<R> {
+  dryRun: boolean;
+  totalItems: number;
+  succeeded: number;
+  failed: number;
+  resumedCount: number;
+  requestedWorkers: number;
+  provisionedWorkers: number;
+  workerCards: readonly { session: string; card: ColabCard; shape: 'standard' | 'high-mem' }[];
+  stopReason: ShardRunSummary<R>['stopReason'];
+  estimatedCuSpent: number;
+  startMs: number;
+  allSessionsStopped: boolean;
+  outcomes: readonly ShardItemOutcome<R>[];
+}
+
+interface ShardQueueEntry<T> {
+  readonly item: ShardItem<T>;
+  attempts: number;
+}
+
+type TerminalStopReason = 'cap' | 'wall' | 'aborted';
+
+function classifyStopReason(err: unknown): TerminalStopReason | null {
+  if (!(err instanceof ColabComputeError)) return null;
+  if (err.code === 'CAP_EXCEEDED') return 'cap';
+  if (err.code === 'WALL_EXCEEDED') return 'wall';
+  if (err.code === 'ABORTED') return 'aborted';
+  return null;
+}
+
+function isDegradableProvisionCode(code: ColabErrorCode): boolean {
+  return (
+    code === 'POOL_CEILING_REACHED' ||
+    code === 'CAPACITY_UNAVAILABLE' ||
+    code === 'SESSION_PROVISION_FAILED'
+  );
+}
+
+function buildShardRunSummary<R>(input: ShardSummaryInput<R>): ShardRunSummary<R> {
+  return {
+    dryRun: input.dryRun,
+    totalItems: input.totalItems,
+    succeeded: input.succeeded,
+    failed: input.failed,
+    resumedCount: input.resumedCount,
+    requestedWorkers: input.requestedWorkers,
+    provisionedWorkers: input.provisionedWorkers,
+    workerCards: input.workerCards,
+    stopReason: input.stopReason,
+    estimatedCuSpent: input.estimatedCuSpent,
+    elapsedMs: Date.now() - input.startMs,
+    allSessionsStopped: input.allSessionsStopped,
+    outcomes: input.outcomes,
+  };
+}
+
+function mapWorkerCards(
+  workers: readonly ShardWorkerContext[],
+): Array<{ session: string; card: ColabCard; shape: 'standard' | 'high-mem' }> {
+  return workers.map((w) => ({
+    session: w.session.name,
+    card: w.session.card,
+    shape: w.session.shape,
+  }));
+}
+
 export class ColabShardPool {
   constructor(private readonly manager: ColabSessionManager) {}
+
+  private async provisionWorkers<R>(params: {
+    prefix: string;
+    effectiveRequestedWorkers: number;
+    cardChain: readonly ColabCard[];
+    autoDegrade: boolean;
+    options: ShardPoolOptions<R>;
+    poolSignal: AbortSignal;
+  }): Promise<{ workers: ShardWorkerContext[]; stopReason: ShardRunSummary<R>['stopReason'] }> {
+    const { prefix, effectiveRequestedWorkers, cardChain, autoDegrade, options, poolSignal } = params;
+    const workers: ShardWorkerContext[] = [];
+    let stopReason: ShardRunSummary<R>['stopReason'] = 'completed';
+
+    if (poolSignal.aborted) {
+      return { workers, stopReason: 'aborted' };
+    }
+
+    const sessionNames = Array.from(
+      { length: effectiveRequestedWorkers },
+      (_, i) => `${prefix}-w${i + 1}`,
+    );
+
+    let preflight: SessionPreflightSnapshot | undefined;
+    try {
+      preflight = await this.manager.preflightBatch(sessionNames, 15_000, poolSignal);
+    } catch (err) {
+      const stop = classifyStopReason(err);
+      if (stop !== null) {
+        return { workers, stopReason: stop };
+      }
+      throw err;
+    }
+
+    const startupController = new AbortController();
+    const onPoolAbort = (): void => {
+      startupController.abort(poolSignal.reason);
+    };
+    poolSignal.addEventListener('abort', onPoolAbort, { once: true });
+
+    const startWorker = async (i: number): Promise<ShardWorkerContext> => {
+      if (startupController.signal.aborted) {
+        throw new ColabComputeError('ABORTED', 'Shard worker startup aborted.');
+      }
+      const sessionName = sessionNames[i]!;
+      const wChain = options.workerCardChains?.[i] ?? cardChain;
+
+      try {
+        const session = await this.manager.ensureSession({
+          session: sessionName,
+          cardChain: wChain,
+          shape: options.shape,
+          signal: startupController.signal,
+          preflight,
+        });
+        const ollama = new ColabOllamaClient(this.manager, {
+          session: session.name,
+          cardChain: [session.card],
+          shape: session.shape,
+        });
+        const ctx: ShardWorkerContext = {
+          workerIndex: i,
+          session,
+          manager: this.manager,
+          ollama,
+          signal: poolSignal,
+        };
+        if (options.onWorkerStart) {
+          try {
+            await options.onWorkerStart(ctx);
+          } catch (startErr) {
+            await this.manager.stopSession(session.name, { force: false }).catch(ignoreCleanupError);
+            throw startErr;
+          }
+        }
+        return ctx;
+      } catch (err) {
+        const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
+        if (!(autoDegrade && isDegradableProvisionCode(code))) {
+          startupController.abort(err);
+        }
+        throw err;
+      }
+    };
+
+    let settled: PromiseSettledResult<ShardWorkerContext>[];
+    try {
+      settled = await Promise.allSettled(sessionNames.map((_, i) => startWorker(i)));
+    } finally {
+      poolSignal.removeEventListener('abort', onPoolAbort);
+    }
+
+    let firstDegradableError: unknown = null;
+    let firstFatalError: unknown = null;
+
+    for (const res of settled) {
+      if (res.status === 'fulfilled') {
+        workers.push(res.value);
+        continue;
+      }
+      const err = res.reason;
+      const stop = classifyStopReason(err);
+      if (stop !== null) {
+        if (stopReason === 'completed') stopReason = stop;
+        continue;
+      }
+      const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
+      if (autoDegrade && isDegradableProvisionCode(code)) {
+        if (firstDegradableError === null) firstDegradableError = err;
+        continue;
+      }
+      if (firstFatalError === null) firstFatalError = err;
+    }
+
+    if (poolSignal.aborted) {
+      stopReason = 'aborted';
+    } else if (firstFatalError !== null) {
+      throw firstFatalError;
+    } else if (workers.length === 0 && stopReason === 'completed' && firstDegradableError !== null) {
+      throw firstDegradableError;
+    }
+
+    return { workers, stopReason };
+  }
+
+  private async executeWorkQueue<T, R>(params: {
+    totalItems: number;
+    pendingItems: readonly ShardItem<T>[];
+    resumedCount: number;
+    workers: readonly ShardWorkerContext[];
+    workerFn: (item: ShardItem<T>, ctx: ShardWorkerContext) => Promise<R>;
+    maxItemRetries: number;
+    outcomesById: Map<string, ShardItemOutcome<R>>;
+    checkpointWriter: AsyncCheckpointWriter<R> | null;
+    poolSignal: AbortSignal;
+    onProgress?: ShardPoolOptions<R>['onProgress'];
+  }): Promise<ShardRunSummary<R>['stopReason']> {
+    const {
+      totalItems,
+      pendingItems,
+      resumedCount,
+      workers,
+      workerFn,
+      maxItemRetries,
+      outcomesById,
+      checkpointWriter,
+      poolSignal,
+      onProgress,
+    } = params;
+
+    const queue: ShardQueueEntry<T>[] = pendingItems.map((item) => ({ item, attempts: 0 }));
+    let cursor = 0;
+    let activeWorkers = workers.length;
+    let succeededCount = resumedCount;
+    let failedCount = 0;
+    let stopReason: ShardRunSummary<R>['stopReason'] = 'completed';
+
+    const emitProgress = (latest?: ShardItemOutcome<R>): void => {
+      onProgress?.({
+        completed: succeededCount + failedCount,
+        total: totalItems,
+        succeeded: succeededCount,
+        failed: failedCount,
+        skippedResumed: resumedCount,
+        activeWorkers,
+        estimatedCuSpent: this.manager.getEstimatedCuSpent(),
+        latest,
+      });
+    };
+
+    const runWorkerLoop = async (ctx: ShardWorkerContext): Promise<void> => {
+      let consecutiveWorkerErrors = 0;
+
+      while (cursor < queue.length && stopReason === 'completed') {
+        if (poolSignal.aborted) {
+          stopReason = 'aborted';
+          break;
+        }
+        try {
+          this.manager.assertWithinBudget();
+        } catch (err) {
+          const stop = classifyStopReason(err);
+          if (stop !== null) {
+            stopReason = stop;
+            break;
+          }
+          throw err;
+        }
+
+        const entry = queue[cursor];
+        if (!entry) break;
+        cursor += 1;
+        entry.attempts += 1;
+
+        const itemStart = Date.now();
+        let outcomeToPersist: ShardItemOutcome<R>;
+        try {
+          const value = await workerFn(entry.item, ctx);
+          consecutiveWorkerErrors = 0;
+          const outcome: ShardItemOutcome<R> = {
+            id: entry.item.id,
+            ok: true,
+            value,
+            workerSession: ctx.session.name,
+            card: ctx.session.card,
+            attempts: entry.attempts,
+            elapsedMs: Date.now() - itemStart,
+          };
+          outcomesById.set(entry.item.id, outcome);
+          succeededCount += 1;
+          outcomeToPersist = outcome;
+        } catch (err) {
+          const stop = classifyStopReason(err);
+          if (stop !== null) {
+            stopReason = stop;
+            break;
+          }
+
+          const cErr = err instanceof ColabComputeError ? err : null;
+          const code: ColabErrorCode = cErr?.code ?? 'EXEC_FAILED';
+          const retryable = cErr ? cErr.retryable : true;
+          if (retryable && entry.attempts <= maxItemRetries) {
+            queue.push(entry);
+            consecutiveWorkerErrors += 1;
+            // If this specific worker looks dead/preempted AND another worker is alive, retire this worker.
+            if (consecutiveWorkerErrors >= 2 && activeWorkers > 1) {
+              break;
+            }
+            continue;
+          }
+
+          const outcome: ShardItemOutcome<R> = {
+            id: entry.item.id,
+            ok: false,
+            errorCode: code,
+            errorMessage: scrubColabSecrets(err instanceof Error ? err.message : String(err)),
+            workerSession: ctx.session.name,
+            card: ctx.session.card,
+            attempts: entry.attempts,
+            elapsedMs: Date.now() - itemStart,
+          };
+          outcomesById.set(entry.item.id, outcome);
+          failedCount += 1;
+          outcomeToPersist = outcome;
+        }
+
+        if (checkpointWriter) {
+          await checkpointWriter.append(outcomeToPersist);
+        }
+        emitProgress(outcomeToPersist);
+      }
+
+      activeWorkers = Math.max(0, activeWorkers - 1);
+    };
+
+    await Promise.all(workers.map((ctx) => runWorkerLoop(ctx)));
+    return stopReason;
+  }
 
   /**
    * Executes `items` across `1..maxWorkers` parallel Colab VMs using a dynamic work-stealing queue.
@@ -255,17 +579,15 @@ export class ColabShardPool {
     const effectiveRequestedWorkers = Math.min(requestedWorkers, Math.max(1, pendingItems.length));
 
     if (options.dryRun) {
-      const plannedCards: Array<{ session: string; card: ColabCard; shape: 'standard' | 'high-mem' }> = [];
-      for (let i = 0; i < effectiveRequestedWorkers; i++) {
+      const plannedCards = Array.from({ length: effectiveRequestedWorkers }, (_, i) => {
         const wChain = options.workerCardChains?.[i] ?? cardChain;
-        const primary = wChain[0] ?? DEFAULT_CARD;
-        plannedCards.push({
+        return {
           session: `${prefix}-w${i + 1}`,
-          card: primary,
-          shape: options.shape ?? 'standard',
-        });
-      }
-      return {
+          card: wChain[0] ?? DEFAULT_CARD,
+          shape: options.shape ?? ('standard' as const),
+        };
+      });
+      return buildShardRunSummary({
         dryRun: true,
         totalItems: items.length,
         succeeded: resumedMap.size,
@@ -276,14 +598,14 @@ export class ColabShardPool {
         workerCards: plannedCards,
         stopReason: 'dry-run',
         estimatedCuSpent: 0,
-        elapsedMs: Date.now() - startMs,
+        startMs,
         allSessionsStopped: true,
         outcomes: [...resumedMap.values()],
-      };
+      });
     }
 
     if (pendingItems.length === 0) {
-      return {
+      return buildShardRunSummary({
         dryRun: false,
         totalItems: items.length,
         succeeded: resumedMap.size,
@@ -294,160 +616,49 @@ export class ColabShardPool {
         workerCards: [],
         stopReason: 'completed',
         estimatedCuSpent: 0,
-        elapsedMs: Date.now() - startMs,
+        startMs,
         allSessionsStopped: true,
         outcomes: items.map((it) => resumedMap.get(it.id)!),
-      };
+      });
     }
 
-    const uninstallHooks = this.manager.installProcessCleanupHooks();
+    const poolAbortController = new AbortController();
+    const onExternalAbort = (): void => {
+      poolAbortController.abort(options.signal?.reason);
+    };
+    if (options.signal?.aborted) {
+      poolAbortController.abort(options.signal.reason);
+    } else {
+      options.signal?.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    const uninstallHooks = this.manager.installProcessCleanupHooks({
+      onSignal: (sig) => {
+        poolAbortController.abort(
+          new ColabComputeError('ABORTED', `Shard pool interrupted by ${sig}.`),
+        );
+      },
+    });
     const checkpointWriter = safeCheckpointPath
       ? new AsyncCheckpointWriter<R>(safeCheckpointPath)
       : null;
     const outcomesById = new Map<string, ShardItemOutcome<R>>(resumedMap);
-    const workers: ShardWorkerContext[] = [];
-    let stopReason: ShardRunSummary<R>['stopReason'] = 'completed';
 
     try {
-      // Phase 1: Fetch shared preflight session/usage state ONCE, then provision and warm all
-      // requested workers concurrently while preserving deterministic worker index ordering.
-      if (options.signal?.aborted) {
-        stopReason = 'aborted';
-      } else {
-        const sessionNames = Array.from(
-          { length: effectiveRequestedWorkers },
-          (_, i) => `${prefix}-w${i + 1}`,
-        );
-        let preflight: SessionPreflightSnapshot | undefined;
-        try {
-          preflight = await this.manager.preflightBatch(sessionNames, 15_000, options.signal);
-        } catch (err) {
-          const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
-          if (code === 'CAP_EXCEEDED') {
-            stopReason = 'cap';
-          } else if (code === 'WALL_EXCEEDED') {
-            stopReason = 'wall';
-          } else if (code === 'ABORTED') {
-            stopReason = 'aborted';
-          } else {
-            throw err;
-          }
-        }
+      const { workers, stopReason: provisionStopReason } = await this.provisionWorkers({
+        prefix,
+        effectiveRequestedWorkers,
+        cardChain,
+        autoDegrade,
+        options,
+        poolSignal: poolAbortController.signal,
+      });
 
-        if (stopReason === 'completed') {
-          const startupController = new AbortController();
-          const onExternalAbort = (): void => {
-            startupController.abort(options.signal?.reason);
-          };
-          options.signal?.addEventListener('abort', onExternalAbort, { once: true });
-
-          const startWorker = async (i: number): Promise<ShardWorkerContext> => {
-            if (startupController.signal.aborted) {
-              throw new ColabComputeError('ABORTED', 'Shard worker startup aborted.');
-            }
-            const sessionName = sessionNames[i]!;
-            const wChain = options.workerCardChains?.[i] ?? cardChain;
-
-            try {
-              const session = await this.manager.ensureSession({
-                session: sessionName,
-                cardChain: wChain,
-                shape: options.shape,
-                signal: startupController.signal,
-                preflight,
-              });
-              const ollama = new ColabOllamaClient(this.manager, {
-                session: session.name,
-                cardChain: [session.card],
-                shape: session.shape,
-              });
-              const ctx: ShardWorkerContext = {
-                workerIndex: i,
-                session,
-                manager: this.manager,
-                ollama,
-              };
-              if (options.onWorkerStart) {
-                try {
-                  await options.onWorkerStart(ctx);
-                } catch (startErr) {
-                  await this.manager.stopSession(session.name, { force: false }).catch(ignoreCleanupError);
-                  throw startErr;
-                }
-              }
-              return ctx;
-            } catch (err) {
-              const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
-              const degradable =
-                autoDegrade &&
-                (code === 'POOL_CEILING_REACHED' ||
-                  code === 'CAPACITY_UNAVAILABLE' ||
-                  code === 'SESSION_PROVISION_FAILED');
-              if (!degradable) {
-                startupController.abort(err);
-              }
-              throw err;
-            }
-          };
-
-          let settled: PromiseSettledResult<ShardWorkerContext>[];
-          try {
-            settled = await Promise.allSettled(
-              sessionNames.map((_, i) => startWorker(i)),
-            );
-          } finally {
-            options.signal?.removeEventListener('abort', onExternalAbort);
-          }
-
-          let firstDegradableError: unknown = null;
-          let firstFatalError: unknown = null;
-
-          for (let i = 0; i < settled.length; i++) {
-            const res = settled[i]!;
-            if (res.status === 'fulfilled') {
-              workers.push(res.value);
-              continue;
-            }
-            const err = res.reason;
-            const code = err instanceof ColabComputeError ? err.code : 'SESSION_PROVISION_FAILED';
-            if (code === 'CAP_EXCEEDED') {
-              if (stopReason === 'completed') stopReason = 'cap';
-              continue;
-            }
-            if (code === 'WALL_EXCEEDED') {
-              if (stopReason === 'completed') stopReason = 'wall';
-              continue;
-            }
-            if (code === 'ABORTED') {
-              if (stopReason === 'completed') stopReason = 'aborted';
-              continue;
-            }
-            if (
-              autoDegrade &&
-              (code === 'POOL_CEILING_REACHED' ||
-                code === 'CAPACITY_UNAVAILABLE' ||
-                code === 'SESSION_PROVISION_FAILED')
-            ) {
-              if (firstDegradableError === null) firstDegradableError = err;
-              continue;
-            }
-            if (firstFatalError === null) firstFatalError = err;
-          }
-
-          if (options.signal?.aborted) {
-            stopReason = 'aborted';
-          } else if (firstFatalError !== null) {
-            throw firstFatalError;
-          } else if (workers.length === 0 && stopReason === 'completed' && firstDegradableError !== null) {
-            throw firstDegradableError;
-          }
-        }
-      }
-
-      if (stopReason !== 'completed' || workers.length === 0) {
-        if (stopReason === 'completed') stopReason = 'no-workers';
+      if (provisionStopReason !== 'completed' || workers.length === 0) {
+        const finalStopReason =
+          provisionStopReason === 'completed' ? 'no-workers' : provisionStopReason;
         const stopRes = await this.manager.stopAllOwned();
-        return {
+        return buildShardRunSummary({
           dryRun: false,
           totalItems: items.length,
           succeeded: resumedMap.size,
@@ -455,138 +666,27 @@ export class ColabShardPool {
           resumedCount: resumedMap.size,
           requestedWorkers: effectiveRequestedWorkers,
           provisionedWorkers: workers.length,
-          workerCards: workers.map((w) => ({
-            session: w.session.name,
-            card: w.session.card,
-            shape: w.session.shape,
-          })),
-          stopReason,
+          workerCards: mapWorkerCards(workers),
+          stopReason: finalStopReason,
           estimatedCuSpent: this.manager.getEstimatedCuSpent(),
-          elapsedMs: Date.now() - startMs,
+          startMs,
           allSessionsStopped: stopRes.allStopped,
           outcomes: [...outcomesById.values()],
-        };
+        });
       }
 
-      // Phase 2: Dynamic work-stealing queue across all live workers
-      const queue: Array<{ item: ShardItem<T>; attempts: number }> = pendingItems.map((item) => ({
-        item,
-        attempts: 0,
-      }));
-      let activeWorkers = workers.length;
-      let succeededCount = resumedMap.size;
-      let failedCount = 0;
-
-      const emitProgress = (latest?: ShardItemOutcome<R>): void => {
-        options.onProgress?.({
-          completed: succeededCount + failedCount,
-          total: items.length,
-          succeeded: succeededCount,
-          failed: failedCount,
-          skippedResumed: resumedMap.size,
-          activeWorkers,
-          estimatedCuSpent: this.manager.getEstimatedCuSpent(),
-          latest,
-        });
-      };
-
-      const runWorkerLoop = async (ctx: ShardWorkerContext): Promise<void> => {
-        let consecutiveWorkerErrors = 0;
-
-        while (queue.length > 0) {
-          if (options.signal?.aborted) {
-            stopReason = 'aborted';
-            break;
-          }
-          try {
-            this.manager.assertWithinBudget();
-          } catch (err) {
-            if (err instanceof ColabComputeError && err.code === 'CAP_EXCEEDED') {
-              stopReason = 'cap';
-              break;
-            }
-            if (err instanceof ColabComputeError && err.code === 'WALL_EXCEEDED') {
-              stopReason = 'wall';
-              break;
-            }
-            throw err;
-          }
-
-          const entry = queue.shift();
-          if (!entry) break;
-          entry.attempts += 1;
-
-          const itemStart = Date.now();
-          let outcomeToPersist: ShardItemOutcome<R>;
-          try {
-            const value = await workerFn(entry.item, ctx);
-            consecutiveWorkerErrors = 0;
-            const outcome: ShardItemOutcome<R> = {
-              id: entry.item.id,
-              ok: true,
-              value,
-              workerSession: ctx.session.name,
-              card: ctx.session.card,
-              attempts: entry.attempts,
-              elapsedMs: Date.now() - itemStart,
-            };
-            outcomesById.set(entry.item.id, outcome);
-            succeededCount += 1;
-            outcomeToPersist = outcome;
-          } catch (err) {
-            const cErr = err instanceof ColabComputeError ? err : null;
-            const code: ColabErrorCode = cErr?.code ?? 'EXEC_FAILED';
-
-            if (code === 'CAP_EXCEEDED') {
-              queue.unshift(entry);
-              stopReason = 'cap';
-              break;
-            }
-            if (code === 'WALL_EXCEEDED') {
-              queue.unshift(entry);
-              stopReason = 'wall';
-              break;
-            }
-            if (code === 'ABORTED') {
-              queue.unshift(entry);
-              stopReason = 'aborted';
-              break;
-            }
-
-            const retryable = cErr ? cErr.retryable : true;
-            if (retryable && entry.attempts <= maxItemRetries) {
-              queue.push(entry);
-              consecutiveWorkerErrors += 1;
-              // If this specific worker looks dead/preempted AND another worker is alive, retire this worker.
-              if (consecutiveWorkerErrors >= 2 && activeWorkers > 1) {
-                break;
-              }
-              continue;
-            }
-
-            const outcome: ShardItemOutcome<R> = {
-              id: entry.item.id,
-              ok: false,
-              errorCode: code,
-              errorMessage: scrubColabSecrets(err instanceof Error ? err.message : String(err)),
-              workerSession: ctx.session.name,
-              card: ctx.session.card,
-              attempts: entry.attempts,
-              elapsedMs: Date.now() - itemStart,
-            };
-            outcomesById.set(entry.item.id, outcome);
-            failedCount += 1;
-            outcomeToPersist = outcome;
-          }
-          if (checkpointWriter) {
-            await checkpointWriter.append(outcomeToPersist);
-          }
-          emitProgress(outcomeToPersist);
-        }
-        activeWorkers = Math.max(0, activeWorkers - 1);
-      };
-
-      await Promise.all(workers.map((ctx) => runWorkerLoop(ctx)));
+      const stopReason = await this.executeWorkQueue({
+        totalItems: items.length,
+        pendingItems,
+        resumedCount: resumedMap.size,
+        workers,
+        workerFn,
+        maxItemRetries,
+        outcomesById,
+        checkpointWriter,
+        poolSignal: poolAbortController.signal,
+        onProgress: options.onProgress,
+      });
 
       const orderedOutcomes: ShardItemOutcome<R>[] = [];
       for (const item of items) {
@@ -595,8 +695,7 @@ export class ColabShardPool {
       }
 
       const stopRes = await this.manager.stopAllOwned();
-
-      return {
+      return buildShardRunSummary({
         dryRun: false,
         totalItems: items.length,
         succeeded: orderedOutcomes.filter((o) => o.ok).length,
@@ -604,18 +703,15 @@ export class ColabShardPool {
         resumedCount: resumedMap.size,
         requestedWorkers: effectiveRequestedWorkers,
         provisionedWorkers: workers.length,
-        workerCards: workers.map((w) => ({
-          session: w.session.name,
-          card: w.session.card,
-          shape: w.session.shape,
-        })),
+        workerCards: mapWorkerCards(workers),
         stopReason,
         estimatedCuSpent: this.manager.getEstimatedCuSpent(),
-        elapsedMs: Date.now() - startMs,
+        startMs,
         allSessionsStopped: stopRes.allStopped,
         outcomes: orderedOutcomes,
-      };
+      });
     } finally {
+      options.signal?.removeEventListener('abort', onExternalAbort);
       await checkpointWriter?.close().catch(ignoreCleanupError);
       await this.manager.stopAllOwned().catch(ignoreCleanupError);
       uninstallHooks();
@@ -652,19 +748,20 @@ export async function runShardedOllamaBatch(
   return pool.run(
     items,
     async (item, ctx) => {
+      const signal = item.payload.request.signal ?? ctx.signal;
       if (item.payload.kind === 'chat') {
-        return ctx.ollama.chat(item.payload.request);
+        return ctx.ollama.chat({ ...item.payload.request, signal });
       }
       if (item.payload.kind === 'generate') {
-        return ctx.ollama.generate(item.payload.request);
+        return ctx.ollama.generate({ ...item.payload.request, signal });
       }
-      return ctx.ollama.embed(item.payload.request);
+      return ctx.ollama.embed({ ...item.payload.request, signal });
     },
     {
       ...options,
       onWorkerStart: async (ctx) => {
         if (firstModel) {
-          await ctx.ollama.ensureReady(firstModel, options.signal);
+          await ctx.ollama.ensureReady(firstModel, ctx.signal ?? options.signal);
         }
         if (options.onWorkerStart) {
           await options.onWorkerStart(ctx);
@@ -699,7 +796,7 @@ export async function runShardedPythonBatch<T, R = unknown>(
         },
         {
           timeoutMs: options.itemTimeoutMs ?? 180_000,
-          signal: options.signal,
+          signal: ctx.signal ?? options.signal,
         },
       ),
     options,

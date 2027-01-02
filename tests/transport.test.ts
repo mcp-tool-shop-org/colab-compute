@@ -54,4 +54,24 @@ describe('createDefaultColabExecutor real subprocess transport', () => {
       }),
     ).rejects.toMatchObject({ code: 'EXEC_FAILED' });
   });
+
+  it('handles stdin EPIPE cleanly without crashing Node when child exits immediately without reading a large payload', async () => {
+    const execNode = createDefaultColabExecutor(process.execPath);
+    const largePayload = 'A'.repeat(2 * 1024 * 1024);
+
+    // Non-zero exit without reading stdin: must resolve cleanly with exit code (zero uncaught EPIPE)
+    const nonZeroRes = await execNode(['-e', 'process.exit(1)'], {
+      stdin: largePayload,
+      timeoutMs: 10_000,
+    });
+    expect(nonZeroRes.code).toBe(1);
+
+    // Zero exit without consuming large stdin payload: surfaces structured EXEC_FAILED (zero uncaught EPIPE)
+    await expect(
+      execNode(['-e', 'process.exit(0)'], {
+        stdin: largePayload,
+        timeoutMs: 10_000,
+      }),
+    ).rejects.toMatchObject({ code: 'EXEC_FAILED', retryable: true });
+  });
 });
