@@ -98,6 +98,17 @@ export interface ManagedSession {
   readonly estimatedRateCuPerHr: number;
 }
 
+export interface ProcessCleanupHooksOptions {
+  /** Optional callback invoked immediately on SIGINT/SIGTERM to abort in-flight work. */
+  onSignal?: (signal: NodeJS.Signals) => void;
+  /** Timeout for `stopAllOwned` during signal teardown (default: 10_000 ms). */
+  stopTimeoutMs?: number;
+  /** Process exit handler invoked after teardown completes (default: `process.exit`). */
+  exit?: (code: number) => void;
+  /** Process-like signal emitter (default: `process`). */
+  processRef?: Pick<NodeJS.Process, 'once' | 'removeListener'>;
+}
+
 export interface ColabSessionManagerOptions {
   /** Custom CLI executor (injectable test seam — zero live Colab calls). */
   executor?: ColabExecutor;
@@ -277,6 +288,7 @@ export interface ShardWorkerContext {
   readonly session: ManagedSession;
   readonly manager: ColabSessionManager;
   readonly ollama: ColabOllamaClient;
+  readonly signal?: AbortSignal;
 }
 
 export interface ShardItem<T> {

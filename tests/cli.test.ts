@@ -243,6 +243,44 @@ describe('colab-compute CLI', () => {
     const badCtrlOut = createIo(executor);
     expect(await runCli(['shard', '--input', inputJsonl, '--out', 'bad\x00out.jsonl', '--dry-run'], badCtrlOut.io)).toBe(2);
     expect(badCtrlOut.getErr()).toContain('INVALID_INPUT');
+
+    // Safe file/JSON read helpers return structured INVALID_INPUT (exit code 2)
+    const missingInput = createIo(executor);
+    expect(await runCli(['shard', '--input', join(dir, 'does-not-exist.jsonl'), '--dry-run'], missingInput.io)).toBe(2);
+    expect(missingInput.getErr()).toContain('INVALID_INPUT');
+
+    const malformedJsonl = join(dir, 'malformed.jsonl');
+    writeFileSync(malformedJsonl, '{"id":"ok","prompt":"hi"}\n{not-valid-json\n', 'utf8');
+    const badJsonl = createIo(executor);
+    expect(await runCli(['shard', '--input', malformedJsonl, '--dry-run'], badJsonl.io)).toBe(2);
+    expect(badJsonl.getErr()).toContain('INVALID_INPUT');
+    expect(badJsonl.getErr()).toContain('line 2');
+
+    const nonObjJsonl = join(dir, 'non-object.jsonl');
+    writeFileSync(nonObjJsonl, '[1, 2, 3]\n', 'utf8');
+    const badObj = createIo(executor);
+    expect(await runCli(['shard', '--input', nonObjJsonl, '--dry-run'], badObj.io)).toBe(2);
+    expect(badObj.getErr()).toContain('INVALID_INPUT');
+
+    const missingScript = createIo(executor);
+    expect(
+      await runCli(['shard', '--mode', 'python', '--script', join(dir, 'missing.py'), '--input', inputJsonl, '--dry-run'], missingScript.io),
+    ).toBe(2);
+    expect(missingScript.getErr()).toContain('INVALID_INPUT');
+
+    // Signal cleanup hooks are installed and cleanly uninstalled around chat/generate/embed
+    const baselineSigint = process.listenerCount('SIGINT');
+    const baselineSigterm = process.listenerCount('SIGTERM');
+    let observedSignal = false;
+    const hookCheckExec: ColabExecutor = async (args, opts) => {
+      if (opts?.signal) observedSignal = true;
+      return chatExec(args, opts);
+    };
+    const hookChat = createIo(hookCheckExec);
+    expect(await runCli(['chat', '--prompt', 'hook-check'], hookChat.io)).toBe(0);
+    expect(observedSignal).toBe(true);
+    expect(process.listenerCount('SIGINT')).toBe(baselineSigint);
+    expect(process.listenerCount('SIGTERM')).toBe(baselineSigterm);
   });
 
   it('resolves direct main entrypoint across both direct paths and symlinks (.bin/colab-compute)', () => {

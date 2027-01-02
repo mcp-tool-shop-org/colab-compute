@@ -407,4 +407,50 @@ describe('ColabShardPool (2x T4 horizontal sharding, auto-degrade, work-stealing
       ),
     ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
   });
+
+  it('processes large batches with retries using O(1) index cursor and propagates AbortSignal to workers', async () => {
+    const active = new Set<string>();
+    const executor: ColabExecutor = async (args) => {
+      if (args[0] === 'sessions') {
+        return { code: 0, stdout: [...active].map((s) => `${s}  T4  Standard  IDLE`).join('\n'), stderr: '' };
+      }
+      if (args[0] === 'usage') {
+        return { code: 0, stdout: 'Current balance: 100 compute units\nUsage rate: 0/hr\n', stderr: '' };
+      }
+      if (args[0] === 'new') {
+        active.add(args[2]!);
+        return { code: 0, stdout: 'ok', stderr: '' };
+      }
+      if (args[0] === 'stop') {
+        active.delete(args[2]!);
+        return { code: 0, stdout: 'stopped', stderr: '' };
+      }
+      return { code: 0, stdout: '', stderr: '' };
+    };
+
+    const items = Array.from({ length: 120 }, (_, i) => ({ id: `it-${i}`, payload: i }));
+    const seenAttempts = new Map<string, number>();
+    const mgr = new ColabSessionManager({ executor });
+    const summary = await new ColabShardPool(mgr).run(
+      items,
+      async (item, ctx) => {
+        expect(ctx.signal).toBeDefined();
+        const prev = seenAttempts.get(item.id) ?? 0;
+        seenAttempts.set(item.id, prev + 1);
+        if (item.payload % 25 === 0 && prev === 0) {
+          throw new Error('transient retryable failure');
+        }
+        return item.payload * 3;
+      },
+      { sessionPrefix: 'cursor', maxWorkers: 2, maxItemRetries: 2 },
+    );
+
+    expect(summary.stopReason).toBe('completed');
+    expect(summary.succeeded).toBe(120);
+    expect(summary.failed).toBe(0);
+    expect(summary.allSessionsStopped).toBe(true);
+    expect(summary.outcomes[0]?.value).toBe(0);
+    expect(summary.outcomes[0]?.attempts).toBe(2);
+    expect(summary.outcomes[119]?.value).toBe(357);
+  });
 });

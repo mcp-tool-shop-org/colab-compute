@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+import { EventEmitter } from 'node:events';
 import { describe, expect, it } from 'vitest';
 import {
   ColabComputeError,
@@ -388,5 +389,129 @@ describe('ColabSessionManager and ColabOllamaClient', () => {
       retryable: true,
     });
     expect(oll.getWarmModels()).not.toContain('m');
+  });
+
+  it('keeps owned sessions tracked and accruing CU burn when stopSession fails, and retries teardown via stopAllOwned', async () => {
+    let clock = 1_000_000;
+    let stopAttempt = 0;
+
+    const mgr = new ColabSessionManager({
+      now: () => clock,
+      capCu: 2.0,
+      executor: async (args) => {
+        if (args[0] === 'sessions') return { code: 0, stdout: '', stderr: '' };
+        if (args[0] === 'usage') return { code: 0, stdout: 'Current balance: 100 compute units\nUsage rate: 0/hr\n', stderr: '' };
+        if (args[0] === 'new') return { code: 0, stdout: 'allocated', stderr: '' };
+        if (args[0] === 'stop') {
+          stopAttempt += 1;
+          if (stopAttempt === 1) {
+            return { code: 1, stdout: '', stderr: 'HTTP 503 transient stop failure' };
+          }
+          if (stopAttempt === 2) {
+            throw new ColabComputeError('TIMEOUT', 'stop timed out', '', true);
+          }
+          return { code: 0, stdout: 'stopped', stderr: '' };
+        }
+        return { code: 0, stdout: '', stderr: '' };
+      },
+    });
+
+    await mgr.ensureSession({ session: 'sticky-vm', cardChain: ['T4'] });
+    expect(mgr.getOwnedSessions()).toHaveLength(1);
+
+    // Advance 30 minutes and fail stop with non-zero exit code
+    clock += 1_800_000;
+    const burnAtFirstFail = mgr.getEstimatedCuSpent();
+    expect(await mgr.stopSession('sticky-vm')).toBe(false);
+    // Session MUST still be tracked as owned and continue accruing CU burn
+    expect(mgr.getOwnedSessions()).toHaveLength(1);
+
+    // Advance another 30 minutes and fail stop via thrown timeout error
+    clock += 1_800_000;
+    const burnAtSecondFail = mgr.getEstimatedCuSpent();
+    expect(burnAtSecondFail).toBeGreaterThan(burnAtFirstFail * 1.9);
+    const failedAll = await mgr.stopAllOwned();
+    expect(failedAll).toEqual({ attempted: 1, stopped: 0, allStopped: false });
+    expect(mgr.getOwnedSessions()).toHaveLength(1);
+
+    // Advance another 30 minutes — still accruing until stop actually succeeds
+    clock += 1_800_000;
+    const burnBeforeFinalStop = mgr.getEstimatedCuSpent();
+    expect(burnBeforeFinalStop).toBeGreaterThan(burnAtSecondFail * 1.4);
+
+    // Third attempt via stopAllOwned succeeds: session removed & CU burn frozen at final timestamp
+    const recoveredAll = await mgr.stopAllOwned();
+    expect(recoveredAll).toEqual({ attempted: 1, stopped: 1, allStopped: true });
+    expect(mgr.getOwnedSessions()).toHaveLength(0);
+
+    clock += 3_600_000;
+    expect(mgr.getEstimatedCuSpent()).toBeCloseTo(burnBeforeFinalStop, 6);
+  });
+
+  it('installProcessCleanupHooks aborts active work, runs stopAllOwned teardown, and exits with POSIX signal codes', async () => {
+    const stopped: string[] = [];
+    const makeManager = () =>
+      new ColabSessionManager({
+        executor: async (args) => {
+          if (args[0] === 'sessions') return { code: 0, stdout: '', stderr: '' };
+          if (args[0] === 'usage') return { code: 0, stdout: 'Current balance: 100 compute units\n', stderr: '' };
+          if (args[0] === 'new') return { code: 0, stdout: 'ok', stderr: '' };
+          if (args[0] === 'stop') {
+            stopped.push(args[2]!);
+            return { code: 0, stdout: 'stopped', stderr: '' };
+          }
+          return { code: 0, stdout: '', stderr: '' };
+        },
+      });
+
+    // SIGINT -> aborts controller, stops owned VMs, exits 130
+    const mgrInt = makeManager();
+    await mgrInt.ensureSession({ session: 'sigint-vm', cardChain: ['T4'] });
+    const fakeProcInt = new EventEmitter() as unknown as Pick<NodeJS.Process, 'once' | 'removeListener'> & EventEmitter;
+    const ac = new AbortController();
+    let exitCodeInt: number | null = null;
+    const doneInt = new Promise<void>((resolve) => {
+      mgrInt.installProcessCleanupHooks({
+        processRef: fakeProcInt,
+        onSignal: (sig) => ac.abort(sig),
+        exit: (code) => {
+          exitCodeInt = code;
+          resolve();
+        },
+      });
+    });
+
+    fakeProcInt.emit('SIGINT');
+    expect(ac.signal.aborted).toBe(true);
+    expect(ac.signal.reason).toBe('SIGINT');
+    await doneInt;
+    expect(exitCodeInt).toBe(130);
+    expect(stopped).toContain('sigint-vm');
+    expect(mgrInt.getOwnedSessions()).toHaveLength(0);
+
+    // SIGTERM with throwing onSignal -> still stops owned VMs and exits 143
+    stopped.length = 0;
+    const mgrTerm = makeManager();
+    await mgrTerm.ensureSession({ session: 'sigterm-vm', cardChain: ['T4'] });
+    const fakeProcTerm = new EventEmitter() as unknown as Pick<NodeJS.Process, 'once' | 'removeListener'> & EventEmitter;
+    let exitCodeTerm: number | null = null;
+    const doneTerm = new Promise<void>((resolve) => {
+      mgrTerm.installProcessCleanupHooks({
+        processRef: fakeProcTerm,
+        onSignal: () => {
+          throw new Error('abort callback error');
+        },
+        exit: (code) => {
+          exitCodeTerm = code;
+          resolve();
+        },
+      });
+    });
+
+    fakeProcTerm.emit('SIGTERM');
+    await doneTerm;
+    expect(exitCodeTerm).toBe(143);
+    expect(stopped).toContain('sigterm-vm');
+    expect(mgrTerm.getOwnedSessions()).toHaveLength(0);
   });
 });

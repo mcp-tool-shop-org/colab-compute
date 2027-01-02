@@ -56,6 +56,7 @@ export {
   type ColabUsageInfo,
   type ColabVmSpecs,
   type ManagedSession,
+  type ProcessCleanupHooksOptions,
   type OllamaChatRequest,
   type OllamaChatResponse,
   type OllamaEmbedRequest,

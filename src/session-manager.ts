@@ -28,6 +28,7 @@ import { ColabComputeError, scrubColabSecrets } from './secrets.js';
 import type {
   CardShape,
   ColabCard,
+  ColabErrorCode,
   ColabExecOptions,
   ColabExecResult,
   ColabExecutor,
@@ -36,11 +37,35 @@ import type {
   ColabUsageInfo,
   ColabVmSpecs,
   ManagedSession,
+  ProcessCleanupHooksOptions,
   ProvisionOptions,
   SessionPreflightSnapshot,
 } from './types.js';
 
 const DEFAULT_MIN_BALANCE_CU = 1.0;
+
+function createClassifiedCliError(
+  res: Pick<ColabExecResult, 'stderr' | 'stdout'> | null | undefined,
+  message: string,
+  fallback: ColabErrorCode = 'EXEC_FAILED',
+): ColabComputeError {
+  const info = classifyCliFailure(res?.stderr ?? '', res?.stdout ?? '', fallback);
+  return new ColabComputeError(info.code, message, info.hint, info.retryable);
+}
+
+function assertCliOk(
+  res: ColabExecResult,
+  label: string,
+  fallback: ColabErrorCode = 'EXEC_FAILED',
+): void {
+  if (res.code !== 0) {
+    throw createClassifiedCliError(
+      res,
+      `${label} (${res.code}): ${res.stderr || res.stdout}`,
+      fallback,
+    );
+  }
+}
 
 function inferCardFromHardware(hardware: string): ColabCard {
   const upper = hardware.toUpperCase();
@@ -142,15 +167,7 @@ export class ColabSessionManager {
 
   async readUsage(timeoutMs = 15_000, signal?: AbortSignal): Promise<ColabUsageInfo> {
     const res = await this.executor(['usage'], { timeoutMs, signal });
-    if (res.code !== 0) {
-      const info = classifyCliFailure(res.stderr, res.stdout, 'EXEC_FAILED');
-      throw new ColabComputeError(
-        info.code,
-        `colab usage failed (${res.code}): ${res.stderr || res.stdout}`,
-        info.hint,
-        info.retryable,
-      );
-    }
+    assertCliOk(res, 'colab usage failed');
     this.lastUsage = parseColabUsage(res.stdout);
     return this.getLastUsage();
   }
@@ -160,15 +177,7 @@ export class ColabSessionManager {
     sessions: ColabSessionInfo[];
   }> {
     const res = await this.executor(['sessions'], { timeoutMs, signal });
-    if (res.code !== 0) {
-      const info = classifyCliFailure(res.stderr, res.stdout, 'EXEC_FAILED');
-      throw new ColabComputeError(
-        info.code,
-        `colab sessions failed (${res.code}): ${res.stderr || res.stdout}`,
-        info.hint,
-        info.retryable,
-      );
-    }
+    assertCliOk(res, 'colab sessions failed');
     return {
       raw: res.stdout,
       sessions: parseColabSessions(res.stdout),
@@ -327,26 +336,14 @@ export class ColabSessionManager {
 
       const canFallback = i < chain.length - 1 && isCapacityError(res.stderr, res.stdout);
       if (!canFallback) {
-        const info = classifyCliFailure(res.stderr, res.stdout, 'SESSION_PROVISION_FAILED');
-        throw new ColabComputeError(
-          info.code,
-          `colab new (${card}) failed (${res.code}): ${res.stderr || res.stdout}`,
-          info.hint,
-          info.retryable,
-        );
+        assertCliOk(res, `colab new (${card}) failed`, 'SESSION_PROVISION_FAILED');
       }
     }
 
-    const info = classifyCliFailure(
-      lastFail?.stderr ?? '',
-      lastFail?.stdout ?? '',
-      'CAPACITY_UNAVAILABLE',
-    );
-    throw new ColabComputeError(
-      info.code,
+    throw createClassifiedCliError(
+      lastFail,
       `Failed to provision Colab session "${safeName}" across [${chain.join(', ')}]: ${lastFail?.stderr || lastFail?.stdout || 'no capacity'}`,
-      info.hint,
-      info.retryable,
+      'CAPACITY_UNAVAILABLE',
     );
   }
 
@@ -366,15 +363,7 @@ export class ColabSessionManager {
       timeoutMs: opts.timeoutMs ?? 60_000,
       signal: opts.signal,
     });
-    if (res.code !== 0) {
-      const info = classifyCliFailure(res.stderr, res.stdout, 'EXEC_FAILED');
-      throw new ColabComputeError(
-        info.code,
-        `colab exec (${safeName}) exited ${res.code}: ${res.stderr || res.stdout}`,
-        info.hint,
-        info.retryable,
-      );
-    }
+    assertCliOk(res, `colab exec (${safeName}) exited`);
     return res;
   }
 
@@ -493,15 +482,7 @@ export class ColabSessionManager {
       timeoutMs,
       signal,
     });
-    if (res.code !== 0) {
-      const info = classifyCliFailure(res.stderr, res.stdout, 'EXEC_FAILED');
-      throw new ColabComputeError(
-        info.code,
-        `colab upload failed (${res.code}): ${res.stderr || res.stdout}`,
-        info.hint,
-        info.retryable,
-      );
-    }
+    assertCliOk(res, 'colab upload failed');
   }
 
   async downloadFile(
@@ -519,20 +500,14 @@ export class ColabSessionManager {
       timeoutMs,
       signal,
     });
-    if (res.code !== 0) {
-      const info = classifyCliFailure(res.stderr, res.stdout, 'EXEC_FAILED');
-      throw new ColabComputeError(
-        info.code,
-        `colab download failed (${res.code}): ${res.stderr || res.stdout}`,
-        info.hint,
-        info.retryable,
-      );
-    }
+    assertCliOk(res, 'colab download failed');
   }
 
   /**
    * Stops a specific session. By default only stops sessions owned by this process unless
    * `force = true` is explicitly specified (e.g., CLI `colab-compute stop --session <name>`).
+   * Keeps failed or timed-out sessions tracked so `stopAllOwned` retries teardown and
+   * CU burn tracking remains accurate until the VM actually stops.
    */
   async stopSession(
     sessionName: string,
@@ -545,20 +520,30 @@ export class ColabSessionManager {
       return false;
     }
 
-    if (managed && managed.ownedByProcess) {
-      const elapsedHrs = Math.max(0, this.now() - managed.startedAtMs) / 3_600_000;
-      this.completedCuBurn += elapsedHrs * managed.estimatedRateCuPerHr;
-    }
-    this.sessions.delete(safeName);
-
+    let stopped: boolean;
     try {
       const res = await this.executor(['stop', '-s', safeName], {
         timeoutMs: opts.timeoutMs ?? 15_000,
       });
-      return res.code === 0;
+      stopped = res.code === 0;
     } catch {
       return false;
     }
+
+    if (!stopped) {
+      return false;
+    }
+
+    const current = this.sessions.get(safeName);
+    if (current) {
+      if (current.ownedByProcess) {
+        const elapsedHrs = Math.max(0, this.now() - current.startedAtMs) / 3_600_000;
+        this.completedCuBurn += elapsedHrs * current.estimatedRateCuPerHr;
+      }
+      this.sessions.delete(safeName);
+    }
+
+    return true;
   }
 
   /**
@@ -583,22 +568,46 @@ export class ColabSessionManager {
 
   /**
    * Installs process-level `SIGINT` / `SIGTERM` cleanup handlers so Ctrl-C or host shutdown
-   * stops all process-owned Colab GPU VMs instead of leaking Compute Units.
+   * aborts active work, stops all process-owned Colab GPU VMs, and exits cleanly.
    */
-  installProcessCleanupHooks(): () => void {
+  installProcessCleanupHooks(options: ProcessCleanupHooksOptions = {}): () => void {
     if (this.cleanupInstalled) return () => undefined;
     this.cleanupInstalled = true;
 
-    const handler = (): void => {
-      void this.stopAllOwned(10_000);
+    const target = options.processRef ?? process;
+    const stopTimeoutMs = options.stopTimeoutMs ?? 10_000;
+    const exitFn = options.exit ?? ((code: number) => process.exit(code));
+    let triggered = false;
+
+    const handleSignal = (sig: NodeJS.Signals): void => {
+      if (triggered) return;
+      triggered = true;
+      this.cleanupInstalled = false;
+      target.removeListener('SIGINT', onSigint);
+      target.removeListener('SIGTERM', onSigterm);
+      try {
+        options.onSignal?.(sig);
+      } catch {
+        // Never let abort callback errors skip VM teardown
+      }
+      const exitCode = sig === 'SIGINT' ? 130 : 143;
+      void this.stopAllOwned(stopTimeoutMs)
+        .catch(() => undefined)
+        .finally(() => {
+          exitFn(exitCode);
+        });
     };
-    process.once('SIGINT', handler);
-    process.once('SIGTERM', handler);
+
+    const onSigint = (): void => handleSignal('SIGINT');
+    const onSigterm = (): void => handleSignal('SIGTERM');
+
+    target.once('SIGINT', onSigint);
+    target.once('SIGTERM', onSigterm);
 
     return () => {
       this.cleanupInstalled = false;
-      process.removeListener('SIGINT', handler);
-      process.removeListener('SIGTERM', handler);
+      target.removeListener('SIGINT', onSigint);
+      target.removeListener('SIGTERM', onSigterm);
     };
   }
 }

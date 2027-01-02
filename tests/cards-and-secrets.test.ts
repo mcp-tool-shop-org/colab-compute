@@ -162,5 +162,23 @@ describe('cards, shape guards, parsers, and secret scrubbing', () => {
     expect(clean).not.toContain('github_pat_123456');
     expect(clean).not.toContain('npm_123456');
     expect(clean).not.toContain('SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV');
+
+    // Verify exact redaction tokens & case-insensitivity in single-pass combined regex
+    expect(scrubColabSecrets('COLAB-RUNTIME-PROXY-TOKEN=sec123')).toBe('colab-runtime-proxy-token=[REDACTED]');
+    expect(scrubColabSecrets('ACCESS_TOKEN=sec123')).toBe('access_token=[REDACTED]');
+    expect(scrubColabSecrets('REFRESH_TOKEN=sec123')).toBe('refresh_token=[REDACTED]');
+    expect(scrubColabSecrets('HF_TOKEN=sec123')).toBe('HF_TOKEN=[REDACTED]');
+    expect(scrubColabSecrets('bearer tok.123')).toBe('Bearer [REDACTED]');
+    expect(scrubColabSecrets('ya29.abc_123')).toBe('ya29.[REDACTED]');
+    expect(scrubColabSecrets('1//0gAbCdEfGhIjKlMn')).toBe('1//[REDACTED]');
+    expect(scrubColabSecrets('AIzaSyDummySecretKey1234567890abcd')).toBe('AIza[REDACTED]');
+    expect(scrubColabSecrets('hf_abcdefghijklmnop1234567890')).toBe('hf_[REDACTED]');
+    expect(scrubColabSecrets('gho_1234567890abcdefghij1234567890')).toBe('gh_[REDACTED]');
+    expect(scrubColabSecrets('github_pat_1234567890abcdefghij1234567890')).toBe('github_pat_[REDACTED]');
+    expect(scrubColabSecrets('npm_1234567890abcdefghij1234567890')).toBe('npm_[REDACTED]');
+    expect(
+      scrubColabSecrets('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'),
+    ).toBe('[JWT_REDACTED]');
+    expect(scrubColabSecrets('plain safe text')).toBe('plain safe text');
   });
 });
