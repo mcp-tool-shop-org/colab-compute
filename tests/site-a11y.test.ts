@@ -247,6 +247,27 @@ describe('site accessibility CSS, config & component wiring', () => {
     expect(search).not.toContain('--pagefind-ui-border: var(--sl-color-gray-5);');
   });
 
+  it('wires polite live region and accessible placeholder contrast in Search.astro', () => {
+    const search = readSiteFile('src/components/Search.astro');
+    expect(search).toContain('class="sl-search-status"');
+    expect(search).toContain('role="status"');
+    expect(search).toContain('aria-live="polite"');
+    expect(search).toContain('aria-atomic="true"');
+    expect(search).toContain('data-search-status');
+    expect(search).toContain("this.querySelector<HTMLElement>('[data-search-status]')");
+    expect(search).toContain("if (statusRegion) statusRegion.textContent = '';");
+    expect(search).toContain('.pagefind-ui__message');
+    expect(search).toContain('new MutationObserver(syncSearchStatus)');
+    expect(search).toContain('.sl-search-status {');
+
+    const placeholderBlock = extractRuleBlock(
+      search,
+      '#starlight__search .pagefind-ui__search-input::placeholder',
+    );
+    expect(placeholderBlock).toContain('color: var(--sl-color-gray-3);');
+    expect(placeholderBlock).toContain('opacity: 1;');
+  });
+
   it('wraps Markdown tables and deduplicates pre region labels in MarkdownContent.astro', () => {
     const mdContent = readSiteFile('src/components/MarkdownContent.astro');
     expect(mdContent).toContain('class="sl-table-scroll" tabindex="0" role="region"');
@@ -330,6 +351,26 @@ describe.skipIf(SKIP_BUILT_HTML)('built site HTML accessibility assertions', () 
       expect(new Set(regionLabels).size, `duplicate region labels in ${page}: ${regionLabels.join(', ')}`).toBe(
         regionLabels.length,
       );
+    }
+  });
+
+  it('renders a polite status live region inside the search modal on handbook pages', () => {
+    const handbookPages = htmlFiles.filter((file) => file.includes(`${join('dist', 'handbook')}`));
+    expect(handbookPages.length).toBeGreaterThanOrEqual(1);
+
+    for (const page of handbookPages) {
+      const html = readFileSync(page, 'utf8');
+      const statusRegions = findOpeningTags(html, 'div').filter((tag) =>
+        hasBooleanAttr(tag, 'data-search-status'),
+      );
+      expect(statusRegions.length, `[data-search-status] present in ${page}`).toBe(1);
+      const statusTag = statusRegions[0];
+      expect(statusTag).toBeDefined();
+      if (statusTag) {
+        expect(getAttr(statusTag, 'role'), `role on ${statusTag} in ${page}`).toBe('status');
+        expect(getAttr(statusTag, 'aria-live'), `aria-live on ${statusTag} in ${page}`).toBe('polite');
+        expect(getAttr(statusTag, 'aria-atomic'), `aria-atomic on ${statusTag} in ${page}`).toBe('true');
+      }
     }
   });
 });
