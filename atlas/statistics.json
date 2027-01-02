@@ -65,7 +65,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 0,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
     {
@@ -83,7 +83,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 1,
+      "qualifyingSourceCommits": 3,
       "rebaseline": null
     },
     {
@@ -99,7 +99,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 1,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     }
   ],
@@ -117,8 +117,8 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 2,
-        "lines": 156,
+        "commits": 3,
+        "lines": 160,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -137,8 +137,8 @@
         "path": ".github/workflows/fuzz.yml"
       },
       {
-        "commits": 1,
-        "lines": 59,
+        "commits": 2,
+        "lines": 62,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -157,8 +157,8 @@
         "path": ".gitignore"
       },
       {
-        "commits": 2,
-        "lines": 29,
+        "commits": 4,
+        "lines": 44,
         "path": "CHANGELOG.md"
       },
       {
@@ -172,8 +172,8 @@
         "path": "LICENSE"
       },
       {
-        "commits": 3,
-        "lines": 176,
+        "commits": 4,
+        "lines": 182,
         "path": "README.md"
       },
       {
@@ -187,8 +187,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 3,
-        "lines": 161,
+        "commits": 4,
+        "lines": 172,
         "path": "atlas/README.md"
       },
       {
@@ -197,18 +197,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 3,
-        "lines": 639,
+        "commits": 4,
+        "lines": 675,
         "path": "atlas/page.json"
       },
       {
-        "commits": 3,
-        "lines": 627,
+        "commits": 4,
+        "lines": 686,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 3,
-        "lines": 3802,
+        "commits": 4,
+        "lines": 3939,
         "path": "atlas/structure.json"
       },
       {
@@ -222,13 +222,13 @@
         "path": "eslint.config.js"
       },
       {
-        "commits": 2,
-        "lines": 2838,
+        "commits": 4,
+        "lines": 2846,
         "path": "package-lock.json"
       },
       {
-        "commits": 2,
-        "lines": 78,
+        "commits": 4,
+        "lines": 84,
         "path": "package.json"
       },
       {
@@ -237,18 +237,18 @@
         "path": "scripts/check-pack.mjs"
       },
       {
-        "commits": 1,
-        "lines": 37,
+        "commits": 2,
+        "lines": 96,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 1,
-        "lines": 6256,
+        "commits": 2,
+        "lines": 6377,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 1,
-        "lines": 21,
+        "commits": 2,
+        "lines": 27,
         "path": "site/package.json"
       },
       {
@@ -263,6 +263,16 @@
       },
       {
         "commits": 1,
+        "lines": 200,
+        "path": "site/src/components/MarkdownContent.astro"
+      },
+      {
+        "commits": 1,
+        "lines": 483,
+        "path": "site/src/components/Search.astro"
+      },
+      {
+        "commits": 1,
         "lines": 7,
         "path": "site/src/content.config.ts"
       },
@@ -272,8 +282,8 @@
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 1,
-        "lines": 61,
+        "commits": 2,
+        "lines": 71,
         "path": "site/src/content/docs/handbook/hardware-catalog.md"
       },
       {
@@ -292,8 +302,8 @@
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
-        "commits": 1,
-        "lines": 65,
+        "commits": 2,
+        "lines": 68,
         "path": "site/src/content/docs/handbook/security.md"
       },
       {
@@ -302,8 +312,8 @@
         "path": "site/src/content/docs/handbook/sharding.md"
       },
       {
-        "commits": 1,
-        "lines": 35,
+        "commits": 2,
+        "lines": 114,
         "path": "site/src/pages/index.astro"
       },
       {
@@ -312,13 +322,13 @@
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 1,
-        "lines": 3,
+        "commits": 2,
+        "lines": 68,
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 1,
-        "lines": 5,
+        "commits": 2,
+        "lines": 105,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -327,23 +337,23 @@
         "path": "site/tsconfig.json"
       },
       {
-        "commits": 2,
-        "lines": 260,
+        "commits": 3,
+        "lines": 327,
         "path": "src/cards.ts"
       },
       {
-        "commits": 2,
-        "lines": 334,
+        "commits": 3,
+        "lines": 368,
         "path": "src/cli-transport.ts"
       },
       {
-        "commits": 3,
-        "lines": 573,
+        "commits": 4,
+        "lines": 945,
         "path": "src/cli.ts"
       },
       {
-        "commits": 3,
-        "lines": 79,
+        "commits": 4,
+        "lines": 80,
         "path": "src/index.ts"
       },
       {
@@ -352,49 +362,54 @@
         "path": "src/ollama.ts"
       },
       {
-        "commits": 1,
-        "lines": 38,
+        "commits": 3,
+        "lines": 135,
         "path": "src/secrets.ts"
       },
       {
-        "commits": 3,
-        "lines": 653,
+        "commits": 5,
+        "lines": 817,
         "path": "src/session-manager.ts"
       },
       {
-        "commits": 3,
-        "lines": 893,
+        "commits": 4,
+        "lines": 1582,
         "path": "src/shard-pool.ts"
       },
       {
-        "commits": 3,
-        "lines": 342,
+        "commits": 5,
+        "lines": 367,
         "path": "src/types.ts"
       },
       {
-        "commits": 2,
-        "lines": 146,
+        "commits": 4,
+        "lines": 186,
         "path": "tests/cards-and-secrets.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 286,
+        "commits": 3,
+        "lines": 324,
         "path": "tests/cli.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 70,
+        "commits": 2,
+        "lines": 76,
         "path": "tests/fuzz.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 392,
+        "commits": 2,
+        "lines": 517,
         "path": "tests/session-and-ollama.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 410,
+        "commits": 3,
+        "lines": 456,
         "path": "tests/shard-pool.test.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 334,
+        "path": "tests/site-a11y.test.ts"
       },
       {
         "commits": 1,
@@ -402,8 +417,8 @@
         "path": "tests/stitch-perf.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 57,
+        "commits": 3,
+        "lines": 77,
         "path": "tests/transport.test.ts"
       },
       {
@@ -432,9 +447,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-29T20:13:43.569Z",
+  "generatedAt": "2027-01-02T08:50:12.489Z",
   "generatedFrom": {
-    "commit": "06d8c0bb152dafed5615c155d2749ee5e78f671f"
+    "commit": "ec67581806cc85487f707e367a810ac6fadea185"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -455,16 +470,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-29T15:11:54-05:00",
+    "headDate": "2027-01-01T22:28:40-05:00",
     "inScopeFiles": 67,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 3,
+    "qualifyingCommits": 8,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-02T20:11:54.000Z",
+    "since": "2026-07-06T03:28:40.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

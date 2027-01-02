@@ -13,23 +13,23 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "fc68e131f7ab63d12f6ff102b9dbd3e41ba25de516b5545ee8990b65a99ef397",
+          "hash": "fbb494fc4fba6d937360c2af0fa90f3dd59217d868b4f3d35e052ab04559b0ff",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "0845ef58ba4b650fbf47e9fdac480b1890f2f98816e5b054c8b8caab77d00d0f",
+          "hash": "2676fc49f6ceb874ae746ad0391dd357e181810c6a3b66541dde5d77bb607a9b",
           "path": ".github/workflows/codeql.yml"
         },
         {
-          "hash": "9506efe8308b2d73a3546828c92ba01c800a4bd8852b0ce887a3aebf6bc824f2",
+          "hash": "aa47b50121a6ce9fa366053da6b112eb97a9da2fc6e6b4c0433796387506c37b",
           "path": ".github/workflows/dependency-review.yml"
         },
         {
-          "hash": "f3b9698e9a8c71074514ebad0e0e21a46b3f0908bcb93b3b2c318f4637336a14",
+          "hash": "ff732c62991ae91c9c52a570f0c388179715fd3904517520d6023bf8fb2aa5c5",
           "path": ".github/workflows/fuzz.yml"
         },
         {
-          "hash": "909f5a7d25d423a20ea240ad944d9e9523a945d5bfd70f088ecbf55889f77f6a",
+          "hash": "ba0668847f58af1e73d31c68bb9380e2af420745e136ae10bf6c1d44bf03c4dc",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -37,7 +37,7 @@
           "path": ".github/workflows/release.yml"
         },
         {
-          "hash": "b07664461892110ffe8b1cb945a498c4a97877cb6527d3d250d27f92b0cbee36",
+          "hash": "21e02bc2114f49a4c8c4aa83fca1aff22933e8e6a7985ff70ef219c4c6afd55e",
           "path": ".github/workflows/scorecard.yml"
         }
       ],
@@ -68,7 +68,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "7f37233f50d593b991d9b0c79448c83e9592c9b0ff631a64df0ebe564eccef56",
+          "hash": "d8d4a6a95ec24a331cf4da19dfa62afcf65c557a93f613f942a62bb6212a8f07",
           "path": "CHANGELOG.md"
         },
         {
@@ -80,7 +80,7 @@
           "path": "LICENSE"
         },
         {
-          "hash": "b54acead8a29566451d6f0c7559e1e65fa4ebca2baa9bcbf248134c7c65cf25a",
+          "hash": "0ca1fcbb0e94dd87393c6736b25e59a6d462415d25ac17c610bd84f439dad704",
           "path": "README.md"
         },
         {
@@ -136,11 +136,11 @@
           "path": "eslint.config.js"
         },
         {
-          "hash": "b0b5f239244f7b9fe854126b30552dd75c920be10d6fac2fa6c62869aba382e2",
+          "hash": "8d96910741fd48c104b977dce32d497ed936d177209f114cfcb402bc13ece100",
           "path": "package-lock.json"
         },
         {
-          "hash": "cbac3d0045bf706175aef3f33340d8b103f9d91ed40498706eeea66b65ef19b8",
+          "hash": "e8bf9b42c8330d0a693e0354ec77888a71486b45adffc5df5c9319d1a8f027f0",
           "path": "package.json"
         },
         {
@@ -311,7 +311,7 @@
           "path": "site/src/components/MarkdownContent.astro"
         },
         {
-          "hash": "a8dbc52b57eeabefff1f682e58d8b0c1270968d234f05bfb2753c4439393f9ba",
+          "hash": "fef92fdf8d8973b85e66ed3bc6a2261bbf9c1f68913c325c817cdb3566384932",
           "importNames": [
             {
               "form": "import",
@@ -376,7 +376,7 @@
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "9b910eb88526c68f4bc77ed52c9b38752f357ac13584026fcc07c2621332f911",
+          "hash": "939ed614285bf06d005bb85f1c69f1d55eef4695c39d2b68f6128c5aa190bb01",
           "path": "site/src/content/docs/handbook/hardware-catalog.md"
         },
         {
@@ -392,7 +392,7 @@
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
-          "hash": "8d5d0808b96a6d5869bd30372a5751123e347976d82cc7c5b4704ab757f1571b",
+          "hash": "a846f9bcdd46acff4b399411f6ee6969b0b59949572b742428661cf9580bdacd",
           "path": "site/src/content/docs/handbook/security.md"
         },
         {
@@ -580,25 +580,30 @@
             {
               "in": "validateSessionName",
               "kind": "throw",
-              "line": 172
+              "line": 220
             },
             {
               "in": "validateModelName",
               "kind": "throw",
-              "line": 184
+              "line": 232
             },
             {
               "in": "validateModelName",
               "kind": "throw",
-              "line": 191
+              "line": 239
             },
             {
               "in": "assertSafePath",
               "kind": "throw",
-              "line": 208
+              "line": 256
+            },
+            {
+              "in": "buildNewSessionArgs",
+              "kind": "throw",
+              "line": 277
             }
           ],
-          "hash": "73d0bb384f9b87588808cd0baedfe3683bc02d6f1d5631fbe7299abf8e6baa1a",
+          "hash": "7a3c3b0c039edb4897b3d40385a3f92de7972af65060b2a816cdd14d701a2b89",
           "importsFiles": [
             "src/secrets.ts",
             "src/types.ts"
@@ -608,7 +613,7 @@
             {
               "calls": [
                 {
-                  "line": 135,
+                  "line": 182,
                   "name": "includes",
                   "target": {
                     "file": "src/types.ts"
@@ -623,7 +628,7 @@
             {
               "calls": [
                 {
-                  "line": 135,
+                  "line": 182,
                   "name": "includes",
                   "target": {
                     "file": "src/types.ts"
@@ -652,20 +657,20 @@
             {
               "in": "killChild",
               "kind": "catch",
-              "line": 56
+              "line": 57
             },
             {
               "in": "createDefaultColabExecutor",
               "kind": "throw",
-              "line": 163
+              "line": 195
             },
             {
               "in": "createDefaultColabExecutor",
               "kind": "throw",
-              "line": 188
+              "line": 220
             }
           ],
-          "hash": "424472de89df267a52a69ee5731ce2cec539aad9a7ddaf63f13df9e0e1433912",
+          "hash": "bb1b8bc9e8f16ab06b4c7df3478fa3dc1da14b0982bc341ac44c718284a0d8f6",
           "importsFiles": [
             "src/secrets.ts",
             "src/types.ts"
@@ -716,52 +721,77 @@
               "line": 132
             },
             {
-              "in": "runCli",
+              "in": "readSafeInputText",
+              "kind": "catch",
+              "line": 139
+            },
+            {
+              "in": "readSafeInputText",
               "kind": "throw",
-              "line": 211
+              "line": 141
+            },
+            {
+              "in": "readSafeJsonlObjects",
+              "kind": "catch",
+              "line": 160
+            },
+            {
+              "in": "readSafeJsonlObjects",
+              "kind": "throw",
+              "line": 162
+            },
+            {
+              "in": "readSafeJsonlObjects",
+              "kind": "throw",
+              "line": 169
+            },
+            {
+              "in": "runSingleOllamaCommand",
+              "kind": "throw",
+              "line": 208
+            },
+            {
+              "in": "runSingleOllamaCommand",
+              "kind": "throw",
+              "line": 220
+            },
+            {
+              "in": "runSingleOllamaCommand",
+              "kind": "throw",
+              "line": 228
+            },
+            {
+              "in": "runShardCommand",
+              "kind": "throw",
+              "line": 252
+            },
+            {
+              "in": "runShardCommand",
+              "kind": "throw",
+              "line": 257
+            },
+            {
+              "in": "runShardCommand",
+              "kind": "throw",
+              "line": 275
             },
             {
               "in": "runCli",
               "kind": "throw",
-              "line": 304
-            },
-            {
-              "in": "runCli",
-              "kind": "throw",
-              "line": 316
-            },
-            {
-              "in": "runCli",
-              "kind": "throw",
-              "line": 324
-            },
-            {
-              "in": "runCli",
-              "kind": "throw",
-              "line": 338
-            },
-            {
-              "in": "runCli",
-              "kind": "throw",
-              "line": 343
-            },
-            {
-              "in": "runCli",
-              "kind": "throw",
-              "line": 363
+              "line": 423
             },
             {
               "in": "runCli",
               "kind": "catch",
-              "line": 449
+              "line": 533
             },
             {
               "in": "isDirectMainModule",
               "kind": "catch",
-              "line": 482
+              "line": 566
             }
           ],
-          "hash": "70ede257142c9ba011496ed0c5106b7eedc66173244cd0937406e7699da5f064",
+          "hash": "a131a2b36dd02fd9febaf704e6e3db253f1823530feb7d7d67ffa357e3adfe38",
           "importsFiles": [
             "src/cards.ts",
             "src/ollama.ts",
@@ -775,20 +805,118 @@
             {
               "calls": [
                 {
+                  "line": 199,
+                  "name": "installProcessCleanupHooks",
+                  "target": null
+                },
+                {
+                  "line": 215,
+                  "name": "chat",
+                  "receiver": "ColabOllamaClient",
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "line": 216,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "line": 223,
+                  "name": "generate",
+                  "receiver": "ColabOllamaClient",
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "line": 224,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "line": 230,
+                  "name": "embed",
+                  "receiver": "ColabOllamaClient",
+                  "target": {
+                    "file": "src/ollama.ts"
+                  }
+                },
+                {
+                  "line": 231,
+                  "name": "stdout",
+                  "target": null
+                },
+                {
+                  "line": 236,
+                  "name": "stopAllOwned",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "runSingleOllamaCommand"
+            },
+            {
+              "calls": [
+                {
+                  "line": 254,
+                  "name": "assertSafePath",
+                  "target": {
+                    "file": "src/cards.ts"
+                  }
+                },
+                {
+                  "line": 283,
+                  "name": "runShardedPythonBatch",
+                  "target": {
+                    "file": "src/shard-pool.ts"
+                  }
+                },
+                {
+                  "line": 326,
+                  "name": "runShardedOllamaBatch",
+                  "target": {
+                    "file": "src/shard-pool.ts"
+                  }
+                },
+                {
+                  "line": 341,
+                  "name": "scrubColabSecrets",
+                  "target": {
+                    "file": "src/secrets.ts"
+                  }
+                },
+                {
+                  "line": 344,
+                  "name": "stdout",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "runShardCommand"
+            },
+            {
+              "calls": [
+                {
                   "branch": "getBoolFlag(parsed.flags, 'version')",
-                  "line": 184,
+                  "line": 396,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "getBoolFlag(parsed.flags, 'help') || !parsed.command",
-                  "line": 188,
+                  "line": 400,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'cards'",
-                  "line": 194,
+                  "line": 406,
                   "name": "COLAB_CARDS",
                   "passed": true,
                   "target": {
@@ -797,14 +925,14 @@
                 },
                 {
                   "branch": "parsed.command === 'cards'",
-                  "line": 196,
+                  "line": 408,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "inner": [
                     {
-                      "line": 135,
+                      "line": 182,
                       "name": "includes",
                       "target": {
                         "file": "src/types.ts"
@@ -812,7 +940,7 @@
                       "via": "isValidCard"
                     }
                   ],
-                  "line": 208,
+                  "line": 420,
                   "name": "parseCardChain",
                   "target": {
                     "file": "src/cards.ts"
@@ -820,7 +948,7 @@
                 },
                 {
                   "branch": "parsed.command === 'usage'",
-                  "line": 235,
+                  "line": 447,
                   "name": "readUsage",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -829,13 +957,13 @@
                 },
                 {
                   "branch": "parsed.command === 'usage'",
-                  "line": 237,
+                  "line": 449,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 247,
+                  "line": 459,
                   "name": "readUsage",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -844,7 +972,7 @@
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 247,
+                  "line": 459,
                   "name": "listSessions",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -853,13 +981,13 @@
                 },
                 {
                   "branch": "parsed.command === 'doctor'",
-                  "line": 256,
+                  "line": 468,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 272,
+                  "line": 484,
                   "name": "probe",
                   "receiver": "ColabOllamaClient",
                   "target": {
@@ -868,7 +996,7 @@
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 272,
+                  "line": 484,
                   "name": "DEFAULT_COLAB_OLLAMA_MODEL",
                   "passed": true,
                   "target": {
@@ -877,13 +1005,13 @@
                 },
                 {
                   "branch": "parsed.command === 'probe'",
-                  "line": 274,
+                  "line": 486,
                   "name": "stdout",
                   "target": null
                 },
                 {
                   "branch": "parsed.command === 'stop'",
-                  "line": 284,
+                  "line": 496,
                   "name": "stopSession",
                   "receiver": "ColabSessionManager",
                   "target": {
@@ -892,72 +1020,83 @@
                 },
                 {
                   "branch": "parsed.command === 'stop'",
-                  "line": 286,
+                  "line": 498,
                   "name": "stdout",
                   "target": null
                 },
                 {
-                  "line": 311,
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 199,
+                  "name": "installProcessCleanupHooks",
+                  "target": null,
+                  "via": "runSingleOllamaCommand"
+                },
+                {
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 215,
                   "name": "chat",
                   "receiver": "ColabOllamaClient",
                   "target": {
                     "file": "src/ollama.ts"
-                  }
+                  },
+                  "via": "runSingleOllamaCommand"
                 },
                 {
-                  "line": 312,
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 216,
                   "name": "stdout",
-                  "target": null
+                  "target": null,
+                  "via": "runSingleOllamaCommand"
                 },
                 {
-                  "line": 319,
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 223,
                   "name": "generate",
                   "receiver": "ColabOllamaClient",
                   "target": {
                     "file": "src/ollama.ts"
-                  }
+                  },
+                  "via": "runSingleOllamaCommand"
                 },
                 {
-                  "line": 320,
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 224,
                   "name": "stdout",
-                  "target": null
+                  "target": null,
+                  "via": "runSingleOllamaCommand"
                 },
                 {
-                  "line": 326,
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 230,
                   "name": "embed",
                   "receiver": "ColabOllamaClient",
                   "target": {
                     "file": "src/ollama.ts"
-                  }
+                  },
+                  "via": "runSingleOllamaCommand"
                 },
                 {
-                  "line": 327,
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 231,
                   "name": "stdout",
-                  "target": null
+                  "target": null,
+                  "via": "runSingleOllamaCommand"
                 },
                 {
-                  "line": 331,
+                  "branch": "parsed.command === 'chat' || parsed.command === 'generate' …",
+                  "line": 236,
                   "name": "stopAllOwned",
-                  "receiver": "ColabSessionManager",
-                  "target": {
-                    "file": "src/session-manager.ts"
-                  }
+                  "target": null,
+                  "via": "runSingleOllamaCommand"
                 },
                 {
                   "branch": "parsed.command === 'shard'",
-                  "line": 340,
+                  "line": 254,
                   "name": "assertSafePath",
                   "target": {
                     "file": "src/cards.ts"
-                  }
-                },
-                {
-                  "branch": "mode === 'python'",
-                  "line": 365,
-                  "name": "assertSafePath",
-                  "target": {
-                    "file": "src/cards.ts"
-                  }
+                  },
+                  "via": "runShardCommand"
                 }
               ],
               "exported": true,
@@ -969,7 +1108,7 @@
           ]
         },
         {
-          "hash": "fb3a4bdf9f44545bfa044c91527ee3864a7388b6a02b0f6b3782699c42a09b48",
+          "hash": "19c83eb131130b55972f4425437f37b75aac242014b84e325c89184520c81fe8",
           "importOrder": [
             "src/cards.ts",
             "src/cli-transport.ts",
@@ -1042,56 +1181,49 @@
           "path": "src/ollama.ts"
         },
         {
+          "entry": "ciLiteral",
+          "entryRule": 1,
           "exports": [
             "scrubColabSecrets"
           ],
-          "hash": "68a701b6b1beaf92e4fbec1febc4957299146a54dbea823da5fee377a65bf392",
+          "hash": "9c1295cdd54c43b48afd04dbb0f1508c70770b3b45b64c0d14efe9377e75286c",
           "importsFiles": [
             "src/types.ts"
           ],
-          "path": "src/secrets.ts"
+          "path": "src/secrets.ts",
+          "sequences": []
         },
         {
           "failurePaths": [
             {
-              "in": "assertWithinBudget",
+              "in": "assertCliOk",
               "kind": "throw",
-              "line": 123
+              "line": 62
             },
             {
               "in": "assertWithinBudget",
               "kind": "throw",
-              "line": 133
+              "line": 149
             },
             {
-              "in": "readUsage",
+              "in": "assertWithinBudget",
               "kind": "throw",
-              "line": 146
-            },
-            {
-              "in": "listSessions",
-              "kind": "throw",
-              "line": 164
+              "line": 159
             },
             {
               "in": "assertUsageWithinLimits",
               "kind": "throw",
-              "line": 179
+              "line": 189
             },
             {
               "in": "assertUsageWithinLimits",
               "kind": "throw",
-              "line": 190
+              "line": 200
             },
             {
               "in": "ensureSession",
               "kind": "throw",
-              "line": 271
-            },
-            {
-              "in": "provisionOwnedSession",
-              "kind": "throw",
-              "line": 320
+              "line": 281
             },
             {
               "in": "provisionOwnedSession",
@@ -1101,12 +1233,12 @@
             {
               "in": "provisionOwnedSession",
               "kind": "throw",
-              "line": 344
+              "line": 343
             },
             {
-              "in": "execPython",
+              "in": "execPythonJson",
               "kind": "throw",
-              "line": 370
+              "line": 400
             },
             {
               "in": "execPythonJson",
@@ -1115,36 +1247,26 @@
             },
             {
               "in": "execPythonJson",
-              "kind": "throw",
+              "kind": "catch",
               "line": 420
             },
             {
               "in": "execPythonJson",
-              "kind": "catch",
-              "line": 430
-            },
-            {
-              "in": "execPythonJson",
               "kind": "throw",
-              "line": 431
-            },
-            {
-              "in": "uploadFile",
-              "kind": "throw",
-              "line": 497
-            },
-            {
-              "in": "downloadFile",
-              "kind": "throw",
-              "line": 523
+              "line": 421
             },
             {
               "in": "stopSession",
               "kind": "catch",
-              "line": 558
+              "line": 529
+            },
+            {
+              "in": "handleSignal",
+              "kind": "catch",
+              "line": 590
             }
           ],
-          "hash": "85bcd968cefbd068093a4c4a6c43ce313c577305ae1d887fe9c2ee579c6db1a4",
+          "hash": "a803410d8a92424753fb7eec76abd819c6de57c5d0a5dc02ee25acea4f4d8689",
           "importsFiles": [
             "src/cards.ts",
             "src/cli-transport.ts",
@@ -1156,7 +1278,39 @@
             {
               "calls": [
                 {
-                  "line": 48,
+                  "line": 52,
+                  "name": "classifyCliFailure",
+                  "target": {
+                    "file": "src/cli-transport.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "createClassifiedCliError"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "res.code !== 0",
+                  "line": 52,
+                  "name": "classifyCliFailure",
+                  "target": {
+                    "file": "src/cli-transport.ts"
+                  },
+                  "via": "createClassifiedCliError"
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "assertCliOk"
+            },
+            {
+              "calls": [
+                {
+                  "line": 74,
                   "name": "isValidCard",
                   "target": {
                     "file": "src/cards.ts"
@@ -1227,67 +1381,67 @@
               "line": 192
             },
             {
-              "in": "run",
+              "in": "provisionWorkers",
               "kind": "catch",
-              "line": 324
+              "line": 315
             },
             {
-              "in": "run",
+              "in": "provisionWorkers",
               "kind": "throw",
-              "line": 333
+              "line": 320
             },
             {
               "in": "startWorker",
               "kind": "throw",
-              "line": 346
-            },
-            {
-              "in": "startWorker",
-              "kind": "catch",
-              "line": 373
-            },
-            {
-              "in": "startWorker",
-              "kind": "throw",
-              "line": 375
+              "line": 331
             },
             {
               "in": "startWorker",
               "kind": "catch",
-              "line": 379
+              "line": 359
             },
             {
               "in": "startWorker",
               "kind": "throw",
-              "line": 389
+              "line": 361
             },
             {
-              "in": "run",
-              "kind": "throw",
-              "line": 440
+              "in": "startWorker",
+              "kind": "catch",
+              "line": 365
             },
             {
-              "in": "run",
+              "in": "startWorker",
               "kind": "throw",
-              "line": 442
+              "line": 370
+            },
+            {
+              "in": "provisionWorkers",
+              "kind": "throw",
+              "line": 406
+            },
+            {
+              "in": "provisionWorkers",
+              "kind": "throw",
+              "line": 408
             },
             {
               "in": "runWorkerLoop",
               "kind": "catch",
-              "line": 503
+              "line": 469
             },
             {
               "in": "runWorkerLoop",
               "kind": "throw",
-              "line": 512
+              "line": 475
             },
             {
               "in": "runWorkerLoop",
               "kind": "catch",
-              "line": 536
+              "line": 500
             }
           ],
-          "hash": "f2adbe1761af9633abf5d90bfd73e6de8828290520f42a5149de7278462bb8ef",
+          "hash": "4c1cb10ffb26cf04598e934143d737c891bde869a3638f7e0f71447ab4b085cc",
           "importsFiles": [
             "src/cards.ts",
             "src/ollama.ts",
@@ -1298,7 +1452,7 @@
           "path": "src/shard-pool.ts"
         },
         {
-          "hash": "0ad3c4b02f80923bee9240a3cc9e8fad45affb108eddf00993ecd154dd15d01b",
+          "hash": "72ef6f79d41f166ed3cfd36969014000731227ac7a58deea4be684a0fd35a32b",
           "importsFiles": [
             "src/ollama.ts",
             "src/session-manager.ts"
@@ -1339,7 +1493,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "55352e42aabca4b2f3083ebe65538a427c4dbaaaa1d81c3899182ec9c973af7a",
+          "hash": "37342108e07da0e61b5e78b7b711934f7ecdbe202791878d6a35252d3375914a",
           "importNames": [
             {
               "form": "import",
@@ -1373,7 +1527,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "2d920fa1dbe31bf377418963e5ae895eeccfe866495ed6bd2ae46cc33834abbc",
+          "hash": "301d50c177bbdf08d4eb00f9a54df4a104e68a088935988b0c146354c3dfbdd7",
           "importNames": [
             {
               "form": "import",
@@ -1413,7 +1567,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "7aa8c0a5b58e1a5d9dd28025d99ed13526105d151b735ae70a6b29c0a10050b8",
+          "hash": "8ba0fe84d35312ce45a2678cddcd83419036a721f155fd4cb3e7be505f91621e",
           "importNames": [
             {
               "form": "import",
@@ -1463,11 +1617,11 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "c04b3d055f8a23b02c4d16c8c47837afc6fd4f743a314c2e48834cb22a0f1edc",
+          "hash": "6a43e0f27221b657d41898a34a6d69f9848063a9578e88a97ac17d3a3a29be34",
           "importNames": [
             {
               "form": "import",
-              "line": 3,
+              "line": 4,
               "names": [
                 {
                   "name": "describe"
@@ -1497,7 +1651,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "fee1bc5f4906ca6f242c394aebceca08e25fca2eac8199c25e0e8beb508be6e8",
+          "hash": "8bff1cb854ecdb4c267a6a4d7791c11180aedc1716931bda396c61de16c26d45",
           "importNames": [
             {
               "form": "import",
@@ -1534,7 +1688,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "673e80779f21afdbe6159a52b9aee5fb91b1d52c969c6257db67d0336fe43bfc",
+          "hash": "44e1b13c825f852e5b0a555409167267df2b4820845a866adf7b06e3e949c1a0",
           "importNames": [
             {
               "form": "import",
@@ -1608,7 +1762,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "0e0fb311da1399497c17f842c89268d547d83823b15288f7dbf660d4fb9a2c4f",
+          "hash": "0c8d010a692bd311b9fba9bdf193d8324c01c5eb5460ae907b1551142d41bcdb",
           "importNames": [
             {
               "form": "import",
@@ -1780,6 +1934,14 @@
             "npm"
           ],
           "step": "Dependency audit & Starlight build (site)"
+        },
+        {
+          "dir": "",
+          "job": "security-and-site",
+          "programs": [
+            "npx"
+          ],
+          "step": "Built site HTML accessibility assertions"
         }
       ],
       "elsewhere": [],
@@ -1942,9 +2104,16 @@
           "path": "tests/",
           "runKind": "executes",
           "via": "eslint eslint.config.js"
+        },
+        {
+          "job": "security-and-site",
+          "matched": true,
+          "path": "tests/site-a11y.test.ts",
+          "runKind": "executes",
+          "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 6,
+      "runsCount": 7,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1966,6 +2135,13 @@
           "junit": true,
           "runner": "vitest",
           "step": "6"
+        },
+        {
+          "config": "vitest.config.ts",
+          "files": 1,
+          "job": "security-and-site",
+          "runner": "vitest",
+          "step": "Built site HTML accessibility assertions"
         }
       ],
       "triggers": [
@@ -2381,6 +2557,9 @@
           "event": "push",
           "paths": [
             ".github/workflows/pages.yml",
+            "CHANGELOG.md",
+            "package-lock.json",
+            "package.json",
             "site/**"
           ]
         },
@@ -2990,9 +3169,9 @@
       "to": "src"
     }
   ],
-  "engine": "1.28.0",
+  "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "06d8c0bb152dafed5615c155d2749ee5e78f671f",
+    "commit": "ec67581806cc85487f707e367a810ac6fadea185",
     "tracked": 62
   },
   "landings": [
@@ -3194,7 +3373,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.2.0"
+      "version": "0.2.2"
     },
     {
       "name": "site",
@@ -3349,7 +3528,7 @@
       "name": "@mcptoolshop/colab-compute",
       "purl": "pkg:npm/%40mcptoolshop/colab-compute",
       "repository": "https://github.com/mcp-tool-shop-org/colab-compute",
-      "version": "0.2.0"
+      "version": "0.2.2"
     }
   ],
   "submodules": [],

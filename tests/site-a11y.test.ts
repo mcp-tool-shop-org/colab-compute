@@ -237,11 +237,14 @@ describe('site accessibility CSS, config & component wiring', () => {
     expect(css).toContain(':focus-visible');
   });
 
-  it('patches Search.astro with Icon import, aria-hidden kbd, and hairline border', () => {
+  it('patches Search.astro with Icon import, aria-hidden kbd, and hairline borders', () => {
     const search = readSiteFile('src/components/Search.astro');
     expect(search).toContain("import { Icon } from '@astrojs/starlight/components';");
     expect(search).toContain('<kbd class="sl-hidden md:sl-flex" style="display: none" aria-hidden="true">');
     expect(search).toContain('border: 1px solid var(--sl-color-hairline);');
+    expect(search).toContain('--pagefind-ui-border: var(--sl-color-hairline);');
+    expect(search).not.toContain('border: 1px solid var(--sl-color-gray-5);');
+    expect(search).not.toContain('--pagefind-ui-border: var(--sl-color-gray-5);');
   });
 
   it('wraps Markdown tables and deduplicates pre region labels in MarkdownContent.astro', () => {
